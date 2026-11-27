@@ -31,7 +31,16 @@ const planets = computed(() =>
     .filter(x => x !== undefined)
     .sort(comparePlanets),
 );
-const planet = ref(planets.value[0]);
+const planet = ref<string>();
+watch(
+  planets,
+  options => {
+    if (planet.value === undefined || !options.includes(planet.value)) {
+      planet.value = options.length > 0 ? options[0] : undefined;
+    }
+  },
+  { immediate: true },
+);
 
 const cxes = computed(
   () =>
@@ -43,15 +52,32 @@ const cxes = computed(
       }))
       .sort((a, b) => a.label.localeCompare(b.label)) ?? [],
 );
-const cx = ref(cxes.value[0].value);
+const cx = ref<string>();
+watch(
+  cxes,
+  options => {
+    if (!options.some(x => x.value === cx.value)) {
+      cx.value = options.length > 0 ? options[0].value : undefined;
+    }
+  },
+  { immediate: true },
+);
+
+const canCreate = computed(() => name.value.length > 0 && !!planet.value && !!cx.value);
 
 function onCreateClick() {
-  if (name.value.length === 0) {
+  if (name.value.length === 0 || !planet.value || !cx.value) {
     return;
   }
   const warehouse = warehousesStore.getByEntityNaturalId(cx.value);
-  const storage = storagesStore.getById(warehouse!.storeId)!;
+  if (!warehouse) {
+    return;
+  }
+  const storage = storagesStore.getById(warehouse.storeId);
   const cxTicker = ExchangeTickers[cx.value];
+  if (!storage || !cxTicker) {
+    return;
+  }
   userData.actionPackages.push({
     global: { name: name.value },
     groups: [
@@ -123,7 +149,7 @@ const ExchangeTickers = {
         <NumberInput v-model="days" float />
       </Active>
       <Commands>
-        <PrunButton primary @click="onCreateClick">CREATE</PrunButton>
+        <PrunButton primary :disabled="!canCreate" @click="onCreateClick">CREATE</PrunButton>
       </Commands>
     </form>
   </div>
