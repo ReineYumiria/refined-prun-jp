@@ -1,11 +1,12 @@
+import { t } from '@src/infrastructure/i18n';
 import REP from '@src/features/XIT/REP/REP.vue';
 import { getEntityNaturalIdFromAddress } from '@src/infrastructure/prun-api/data/addresses';
 import { getParameterSites } from './entries';
 
 xit.add({
   command: ['REP', 'REPAIR', 'REPAIRS'],
-  name: 'REPAIRS',
-  description: 'Shows the materials to repair buildings.',
+  name: t('repair.title', 'REPAIRS'),
+  description: t('repair.description', 'Shows the materials to repair buildings.'),
   optionalParameters: 'Planet Identifier(s)',
   contextItems: parameters => {
     if (parameters.length === 0) {

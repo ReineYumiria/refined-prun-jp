@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText, actionOptions } from '@src/features/XIT/ACT/action-text';
 import SelectInput from '@src/components/forms/SelectInput.vue';
 import Active from '@src/components/forms/Active.vue';
 import NumberInput from '@src/components/forms/NumberInput.vue';
@@ -119,32 +120,34 @@ const shipName = computed(() => {
 
 <template>
   <form>
-    <Active v-if="data.planet === configurableValue" label="Planet">
+    <Active v-if="data.planet === configurableValue" :label="actionText('Planet')">
       <SelectInput v-model="config.planet" :options="planets" />
     </Active>
     <Active
       v-if="data.days === configurableValue"
-      label="Days"
-      tooltip="The number of days of supplies to refill the planet with.">
+      :label="actionText('Days')"
+      :tooltip="actionText('The number of days of supplies to refill the planet with.')">
       <NumberInput v-model="config.days" float />
     </Active>
   </form>
-  <Active label="Materials" tooltip="Which materials to include in the resupply group.">
-    <SelectInput v-model="materialFilter" :options="materialFilterOptions" />
+  <Active
+    :label="actionText('Materials')"
+    :tooltip="actionText('Which materials to include in the resupply group.')">
+    <SelectInput v-model="materialFilter" :options="actionOptions(materialFilterOptions, true)" />
   </Active>
   <div :class="$style.totals">
     <template v-if="totals">
-      <span>Total Weight </span>
+      <span>{{ actionText('Total Weight') }} </span>
       <span :class="$style.value">{{ fixed02(totals.weight) }}t</span>
-      <span>, Total Volume </span>
+      <span>{{ actionText(', Total Volume') }} </span>
       <span :class="$style.value">{{ fixed02(totals.volume) }}m³</span>
     </template>
     <template v-else>
-      <span>Total Weight --, Total Volume --</span>
+      <span>{{ actionText('Total Weight --, Total Volume --') }}</span>
     </template>
   </div>
   <div v-if="data.days === configurableValue" :class="$style.fitRow">
-    <span>Fit to Ship</span>
+    <span>{{ actionText('Fit to Ship') }}</span>
     <PrunButton
       v-for="ship in shipSizes"
       :key="ship.id"
@@ -154,7 +157,7 @@ const shipName = computed(() => {
       {{ ship.id }}
     </PrunButton>
     <div v-if="shipName && shipFree" :class="$style.fitSelected">
-      <span>Fit Selected</span>
+      <span>{{ actionText('Fit Selected') }}</span>
       <PrunButton primary :disabled="!canFit" @click="fitToShip(shipFree.weight, shipFree.volume)">
         {{ shipName.slice(0, 12) }}
       </PrunButton>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { getExtensionLocale, t } from '@src/infrastructure/i18n';
+import { repairText } from './localization';
 import NumberInput from '@src/components/forms/NumberInput.vue';
 import {
   calculateBuildingEntries,
@@ -116,35 +118,68 @@ const singleSiteInfo = computed(() => {
   <template v-else>
     <div v-if="singleSiteInfo" :class="$style.overrideNotice">
       <span>
-        Using XIT PLS override for <b>{{ singleSiteInfo.planetName }}</b
-        >: threshold <b>{{ fixed02(singleSiteInfo.threshold) }}</b
-        >, offset <b>{{ fixed02(singleSiteInfo.offset) }}</b
+        {{ t('repair.overridePrefix', 'Using XIT PLS override for') }}
+        <b>{{ singleSiteInfo.planetName }}</b
+        >: {{ t('repair.thresholdShort', 'threshold') }}
+        <b>{{ fixed02(singleSiteInfo.threshold) }}</b
+        >, {{ t('repair.offsetShort', 'offset') }} <b>{{ fixed02(singleSiteInfo.offset) }}</b
         >.
       </span>
-      <PrunButton dark inline @click="showBuffer('XIT PLS')">Edit in XIT PLS</PrunButton>
+      <PrunButton dark inline @click="showBuffer('XIT PLS')">{{
+        t('repair.editOverrides', 'Edit in XIT PLS')
+      }}</PrunButton>
     </div>
     <form v-else>
-      <Active label="Age Threshold">
+      <Active
+        :label="t('repair.threshold', 'Age Threshold')"
+        :tooltip="
+          getExtensionLocale() === 'ja'
+            ? t(
+                'repair.thresholdHelp',
+                'Buildings are selected when their age plus the time offset exceeds this threshold in days.',
+              )
+            : undefined
+        ">
         <NumberInput v-model="userData.settings.repair.threshold" float />
       </Active>
-      <Active label="Time Offset">
+      <Active
+        :label="t('repair.offset', 'Time Offset')"
+        :tooltip="
+          getExtensionLocale() === 'ja'
+            ? t(
+                'repair.offsetHelp',
+                'Days until the planned repair. Added to building age for target selection and material estimates.',
+              )
+            : undefined
+        ">
         <NumberInput v-model="userData.settings.repair.offset" float />
       </Active>
     </form>
-    <SectionHeader>Shopping Cart</SectionHeader>
+    <SectionHeader>{{ t('repair.shopping', 'Shopping Cart') }}</SectionHeader>
     <MaterialPurchaseTable
       :collapsible="isMultiTarget"
       :collapsed-by-default="true"
-      :materials="materials" />
-    <SectionHeader>Buildings</SectionHeader>
+      :materials="materials">
+      <template #count>{{ t('repair.count', 'Count') }}</template>
+      <template #cost>{{ t('repair.cost', 'Cost') }}</template>
+      <template #weight>{{ t('repair.weight', 'Weight') }}</template>
+      <template #volume>{{ t('repair.volume', 'Volume') }}</template>
+      <template #actions>{{ t('repair.actions', 'Actions') }}</template>
+      <template #total>{{ t('repair.total', 'Total') }}</template>
+    </MaterialPurchaseTable>
+    <SectionHeader>{{
+      repairText('buildings', 'Buildings', () => L.BuildingRepairAssistant.buildings())
+    }}</SectionHeader>
     <table>
       <thead>
         <tr>
           <th>Ticker</th>
-          <th v-if="isMultiTarget">Target</th>
-          <th>Age (days)</th>
-          <th>Condition</th>
-          <th>CMD</th>
+          <th v-if="isMultiTarget">{{ t('repair.target', 'Target') }}</th>
+          <th>{{ t('repair.age', 'Age (days)') }}</th>
+          <th>{{
+            repairText('condition', 'Condition', () => L.SectionList.section.condition())
+          }}</th>
+          <th>{{ t('repair.command', 'CMD') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -162,7 +197,7 @@ const singleSiteInfo = computed(() => {
           </td>
         </tr>
         <tr v-for="entry in visibleShips" :key="objectId(entry)">
-          <td>(Ship)</td>
+          <td>{{ t('repair.ship', '(Ship)') }}</td>
           <td>{{ entry.target }}</td>
           <td>{{ fixed1(calculateAge(entry.lastRepair)) }}</td>
           <td>{{ percent1(entry.condition) }}</td>

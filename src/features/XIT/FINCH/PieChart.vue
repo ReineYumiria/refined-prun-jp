@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { financialText as f } from '@src/features/XIT/FIN/financial-text';
 import { Pie } from 'vue-chartjs';
 import {
   ArcElement,
@@ -45,7 +46,7 @@ const truncatedLabelData = computed(() => {
   let truncatedLabelData = [...labelData];
 
   for (let i = 20; i < truncatedLabelData.length; i++) {
-    truncatedLabelData[i] = 'Other';
+    truncatedLabelData[i] = f('Other');
   }
 
   return truncatedLabelData;

@@ -4,6 +4,7 @@ import BuildingIcon from '@src/components/BuildingIcon.vue';
 import InlineFlex from '@src/components/InlineFlex.vue';
 import Tooltip from '@src/components/Tooltip.vue';
 import PrunButton from '@src/components/PrunButton.vue';
+import { t } from '@src/infrastructure/i18n';
 
 // Hidden row that forces consistent column widths across all tbody sections.
 // Without this, columns shift when sections are collapsed/expanded because
@@ -16,7 +17,7 @@ import PrunButton from '@src/components/PrunButton.vue';
       <IconCell>
         <BuildingIcon size="inline-table" ticker="RIG" />
       </IconCell>
-      <td>▶ INFO</td>
+      <td>▶ {{ t('production.details', 'INFO') }}</td>
       <td>
         <InlineFlex>
           100%

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { contractFulfillText } from '@src/features/XIT/CONTS/localization';
 import ContractLink from '@src/features/XIT/CONTC/ContractLink.vue';
 import { timestampEachSecond } from '@src/utils/dayjs';
 import dayjs from 'dayjs';
@@ -59,7 +60,7 @@ const eta = computed(() => {
     </td>
     <td v-if="showFulfill" :class="$style.fulfillCell">
       <PrunButton v-if="isFulfillable(contract, condition)" success inline @click="onFulfillClick">
-        {{ L.ContractCondition.fulfill() }}
+        {{ contractFulfillText() }}
       </PrunButton>
     </td>
   </tr>

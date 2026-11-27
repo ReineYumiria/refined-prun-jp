@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { settingsText as s } from '@src/infrastructure/i18n/settings-text';
 import { castArray } from '@src/utils/cast-array';
 import PrunLink from '@src/components/PrunLink.vue';
 import { objectId } from '@src/utils/object-id';
@@ -16,10 +17,10 @@ const sorted = xit.registry
   <table>
     <thead>
       <tr>
-        <th>Command</th>
-        <th>Description</th>
-        <th>Mandatory parameters</th>
-        <th>Optional parameters</th>
+        <th>{{ s('Command') }}</th>
+        <th>{{ s('Description') }}</th>
+        <th>{{ s('Mandatory parameters') }}</th>
+        <th>{{ s('Optional parameters') }}</th>
       </tr>
     </thead>
     <tbody>
@@ -31,9 +32,9 @@ const sorted = xit.registry
             {{ castArray(command.command)[0] }}
           </PrunLink>
         </td>
-        <td>{{ command.description }}</td>
-        <td>{{ command.mandatoryParameters }}</td>
-        <td>{{ command.optionalParameters }}</td>
+        <td>{{ s(command.description) }}</td>
+        <td>{{ s(command.mandatoryParameters) }}</td>
+        <td>{{ s(command.optionalParameters) }}</td>
       </tr>
     </tbody>
   </table>

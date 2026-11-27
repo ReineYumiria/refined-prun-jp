@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { t } from '@src/infrastructure/i18n';
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import ActionBar from '@src/components/ActionBar.vue';
 import PrunButton from '@src/components/PrunButton.vue';
 import { showBuffer } from '@src/infrastructure/prun-ui/buffers';
@@ -51,8 +53,12 @@ function onImportClick(ev: Event) {
 
 function onDeleteClick(ev: Event, pkg: UserData.ActionPackageData) {
   showConfirmationOverlay(ev, () => removeArrayElement(userData.actionPackages, pkg), {
-    message: `Are you sure you want to delete the action package "${pkg.global.name}"?`,
-    confirmLabel: 'DELETE',
+    message: t(
+      'act.deletePackage',
+      'Are you sure you want to delete the action package "{name}"?',
+      { name: pkg.global.name },
+    ),
+    confirmLabel: actionText('DELETE'),
   });
 }
 
@@ -67,25 +73,29 @@ function paramName(pkg: UserData.ActionPackageData) {
 
 <template>
   <ActionBar>
-    <div v-if="showQuickstart">Click here if you don't<br />know what to do!</div>
+    <div v-if="showQuickstart"
+      >{{ actionText("Click here if you don't") }}<br />{{ actionText('know what to do!') }}</div
+    >
     <div v-if="showQuickstart">→</div>
-    <PrunButton v-if="showQuickstart" primary @click="onQuickstartClick">QUICKSTART</PrunButton>
-    <PrunButton primary @click="onCreateClick">CREATE NEW</PrunButton>
-    <PrunButton primary @click="onImportClick">IMPORT</PrunButton>
+    <PrunButton v-if="showQuickstart" primary @click="onQuickstartClick">{{
+      actionText('QUICKSTART')
+    }}</PrunButton>
+    <PrunButton primary @click="onCreateClick">{{ actionText('CREATE NEW') }}</PrunButton>
+    <PrunButton primary @click="onImportClick">{{ actionText('IMPORT') }}</PrunButton>
   </ActionBar>
   <table>
     <thead>
       <tr>
         <GripHeaderCell />
-        <th>Name</th>
-        <th>Execute</th>
-        <th>Edit</th>
-        <th>Delete</th>
+        <th>{{ actionText('Name') }}</th>
+        <th>{{ actionText('Execute') }}</th>
+        <th>{{ actionText('Edit') }}</th>
+        <th>{{ actionText('Delete') }}</th>
       </tr>
     </thead>
     <tbody v-if="userData.actionPackages.length === 0">
       <tr>
-        <td colspan="5">No action packages.</td>
+        <td colspan="5">{{ actionText('No action packages.') }}</td>
       </tr>
     </tbody>
     <tbody v-else v-draggable="[actionPackages, grip.draggable]">
@@ -98,16 +108,18 @@ function paramName(pkg: UserData.ActionPackageData) {
         </td>
         <td>
           <PrunButton primary @click="showBuffer(`XIT ACT_${paramName(pkg)}`)">
-            EXECUTE
+            {{ actionText('EXECUTE') }}
           </PrunButton>
         </td>
         <td>
           <PrunButton primary @click="showBuffer(`XIT ACT_EDIT_${paramName(pkg)}`)">
-            EDIT
+            {{ actionText('EDIT') }}
           </PrunButton>
         </td>
         <td>
-          <PrunButton dark inline @click="onDeleteClick($event, pkg)">delete</PrunButton>
+          <PrunButton dark inline @click="onDeleteClick($event, pkg)">{{
+            actionText('delete')
+          }}</PrunButton>
         </td>
       </tr>
     </tbody>

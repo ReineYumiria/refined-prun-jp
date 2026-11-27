@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { financialText as f } from '@src/features/XIT/FIN/financial-text';
 import Tooltip from '@src/components/Tooltip.vue';
 
 interface KeyFigure {
@@ -27,10 +28,10 @@ const labelClasses = [
     <div v-for="figure in visibleFigures" :key="figure.name" :class="figureClasses">
       <span>{{ figure.value }}</span>
       <div :class="labelClasses">
-        {{ figure.name }}
+        {{ f(figure.name) }}
         <Tooltip
           v-if="figure.tooltip"
-          :tooltip="figure.tooltip"
+          :tooltip="f(figure.tooltip)"
           position="bottom"
           :class="$style.tooltip" />
       </div>

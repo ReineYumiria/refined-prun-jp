@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { financialText as f } from '@src/features/XIT/FIN/financial-text';
 import BalanceSheetSection from '@src/features/XIT/FINBS/BalanceSheetSection.vue';
 import * as summary from '@src/core/balance/balance-sheet-summary';
 import { SectionData } from '@src/features/XIT/FINBS/balance-section';
@@ -345,16 +346,16 @@ const sections = [
     <thead>
       <tr>
         <th>&nbsp;</th>
-        <th>Current Period</th>
+        <th>{{ f('Current Period') }}</th>
         <th>
           <template v-if="lastBalance">{{ ddmmyyyy(lastBalance.timestamp) }}</template>
-          <template v-else>Last Period</template>
+          <template v-else>{{ f('Last Period') }}</template>
         </th>
         <th>
           <template v-if="previousBalance">{{ ddmmyyyy(previousBalance.timestamp) }}</template>
-          <template v-else>Previous Period</template>
+          <template v-else>{{ f('Previous Period') }}</template>
         </th>
-        <th>Change</th>
+        <th>{{ f('Change') }}</th>
         <th />
       </tr>
     </thead>

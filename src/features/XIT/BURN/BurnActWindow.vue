@@ -11,6 +11,7 @@ import type { MaterialFilter } from '@src/features/XIT/ACT/material-groups/resup
 import type { LogTag, LogContent } from '@src/features/XIT/ACT/runner/logger';
 import Active from '@src/components/forms/Active.vue';
 import RadioItem from '@src/components/forms/RadioItem.vue';
+import { t } from '@src/infrastructure/i18n';
 
 const parameters = useXitParameters();
 const naturalId = parameters.join(' ');
@@ -105,14 +106,18 @@ function afterExecute(
 </script>
 
 <template>
-  <div v-if="!planetName">Planet "{{ naturalId }}" not found.</div>
+  <div v-if="!planetName">{{
+    t('burn.planetNotFound', 'Planet "{planet}" not found.', { planet: naturalId })
+  }}</div>
   <ExecuteActionPackage v-else :pkg="pkg" :after-execute="afterExecute">
     <template #extra>
-      <Active label="Generate Return JSON">
-        <RadioItem v-model="generateReturnJson">generate return json</RadioItem>
+      <Active :label="t('burn.generateReturnJson', 'Generate Return JSON')">
+        <RadioItem v-model="generateReturnJson">{{
+          t('burn.generateReturnJson', 'generate return json')
+        }}</RadioItem>
       </Active>
-      <Active label="Agent">
-        <RadioItem v-model="agent">agent</RadioItem>
+      <Active :label="t('burn.agent', 'Agent')">
+        <RadioItem v-model="agent">{{ t('burn.agent', 'agent') }}</RadioItem>
       </Active>
     </template>
   </ExecuteActionPackage>

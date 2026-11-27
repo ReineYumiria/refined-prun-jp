@@ -1,3 +1,4 @@
+import { baseWarehouseText } from '@src/infrastructure/i18n/base-text';
 import { warehousesStore } from '@src/infrastructure/prun-api/data/warehouses';
 import { storagesStore } from '@src/infrastructure/prun-api/data/storage';
 import PrunButton from '@src/components/PrunButton.vue';
@@ -25,7 +26,7 @@ function onTileReady(tile: PrunTile) {
     createFragmentApp(() => (
       <div class={C.ActionBar.element}>
         <PrunButton primary onClick={onClick}>
-          WAREHOUSE
+          {baseWarehouseText()}
         </PrunButton>
       </div>
     )).appendTo(container);

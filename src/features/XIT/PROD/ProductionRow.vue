@@ -10,6 +10,8 @@ import InlineFlex from '@src/components/InlineFlex.vue';
 import Tooltip from '@src/components/Tooltip.vue';
 import ProductionOrdersTable from './ProductionOrdersTable.vue';
 import IconCell from './IconCell.vue';
+import { t } from '@src/infrastructure/i18n';
+import { productionEnumText, productionText } from './localization';
 
 const { productionLine, headers } = defineProps<{
   productionLine: PlatformProduction;
@@ -47,15 +49,24 @@ const capitalize = (str: string) => {
 };
 
 const tooltipLines = computed(() => {
-  const lines = [`Condition: ${percent0(condition.value)}`];
+  const conditionLabel = productionText('production.condition', 'Condition', () =>
+    L.ProductionQueue.figures.productionLineCondition(),
+  );
+  const lines = [`${conditionLabel}: ${percent0(condition.value)}`];
 
   if (productionLine.efficiencyFactors.length === 0) {
     return lines;
   }
 
   for (const factor of productionLine.efficiencyFactors) {
-    const label = labels[factor.type] ?? capitalize(factor.type);
-    const category = factor.expertiseCategory ? ` (${capitalize(factor.expertiseCategory)})` : '';
+    const label = productionEnumText(
+      'EfficiencyFactor',
+      factor.type,
+      labels[factor.type] ?? capitalize(factor.type),
+    );
+    const category = factor.expertiseCategory
+      ? ` (${productionEnumText('ExpertiseCategory', factor.expertiseCategory, capitalize(factor.expertiseCategory))})`
+      : '';
     lines.push(`${label}${category}: ${percent2(factor.value)}`);
   }
 
@@ -73,7 +84,7 @@ const tooltipText = computed(() => tooltipLines.value.join('\n'));
 
     <td :class="$style.trigger" @click="onHeaderClick">
       <span :class="[$style.caret, displayInfo && $style.expanded]">▶</span>
-      <span :class="$style.collapseText">INFO</span>
+      <span :class="$style.collapseText">{{ t('production.details', 'INFO') }}</span>
     </td>
     <td>
       <InlineFlex>

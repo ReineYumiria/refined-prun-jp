@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText, actionOptions } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import SelectInput from '@src/components/forms/SelectInput.vue';
 import NumericInput from '@src/components/forms/NumericInput.vue';
@@ -80,23 +81,23 @@ defineExpose({ validate, save });
 </script>
 
 <template>
-  <Active label="Material Group">
+  <Active :label="actionText('Material Group')">
     <SelectInput v-model="materialGroup" :options="materialGroups" />
   </Active>
 
-  <Active label="Trade Type">
-    <SelectInput v-model="tradeType" :options="tradeTypes" />
+  <Active :label="actionText('Trade Type')">
+    <SelectInput v-model="tradeType" :options="actionOptions(tradeTypes, true)" />
   </Active>
 
-  <Active label="Location">
-    <SelectInput v-model="contLocation" :options="locationOptions" />
+  <Active :label="actionText('Location')">
+    <SelectInput v-model="contLocation" :options="actionOptions(locationOptions)" />
   </Active>
 
-  <Active label="Currency">
+  <Active :label="actionText('Currency')">
     <SelectInput v-model="currency" :options="currencies" />
   </Active>
 
-  <Active label="Days to Fulfill">
+  <Active :label="actionText('Days to Fulfill')">
     <NumericInput v-model="daysToFulfill" :min="minContractDays" :max="maxContractDays" :step="1" />
   </Active>
 </template>

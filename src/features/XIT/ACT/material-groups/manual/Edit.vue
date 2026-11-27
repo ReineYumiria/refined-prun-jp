@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { t } from '@src/infrastructure/i18n';
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import TextInput from '@src/components/forms/TextInput.vue';
 import { objectId } from '@src/utils/object-id';
@@ -40,14 +42,16 @@ defineExpose({ validate, save });
 
 <template>
   <template v-for="(pair, i) in materials" :key="objectId(pair)">
-    <Active :label="`Material Ticker #${i + 1}`">
+    <Active
+      :label="t('act.materialTicker', 'Material Ticker #{number}', { number: String(i + 1) })">
       <TextInput v-model="pair[0]" />
     </Active>
-    <Active :label="`Material Amount #${i + 1}`">
+    <Active
+      :label="t('act.materialAmount', 'Material Amount #{number}', { number: String(i + 1) })">
       <NumberInput v-model="pair[1]" />
     </Active>
   </template>
   <Commands>
-    <PrunButton primary @click="onAddClick">ADD MATERIAL</PrunButton>
+    <PrunButton primary @click="onAddClick">{{ actionText('ADD MATERIAL') }}</PrunButton>
   </Commands>
 </template>

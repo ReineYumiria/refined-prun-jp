@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { financialText as f } from '@src/features/XIT/FIN/financial-text';
 import { formatChange } from '@src/features/XIT/FINBS/utils';
 import { SectionData } from '@src/features/XIT/FINBS/balance-section';
 import { PartialBalanceSheet } from '@src/core/balance/balance-sheet';
@@ -48,7 +49,7 @@ const totalClass = computed(() => {
 <template>
   <tbody>
     <tr>
-      <th colspan="5">{{ section.name }}</th>
+      <th colspan="5">{{ f(section.name) }}</th>
     </tr>
     <BalanceSheetRow
       v-for="row in section.children"
@@ -60,7 +61,7 @@ const totalClass = computed(() => {
       :indent="0"
       :excluded="row.excluded" />
     <tr :class="C.IncomeStatementPanel.totals">
-      <td :class="C.IncomeStatementPanel.number">Total</td>
+      <td :class="C.IncomeStatementPanel.number">{{ f('Total') }}</td>
       <td>{{ formatCurrency(calculate(current, section.value)) }}</td>
       <td>{{ formatCurrency(calculate(last, section.value)) }}</td>
       <td>{{ formatCurrency(calculate(previous, section.value)) }}</td>

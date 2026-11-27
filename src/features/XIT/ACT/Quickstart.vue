@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import PrunButton from '@src/components/PrunButton.vue';
 import SectionHeader from '@src/components/SectionHeader.vue';
 import SectionDescription from '@src/components/SectionDescription.vue';
@@ -122,34 +123,47 @@ const ExchangeTickers = {
 
 <template>
   <div :class="C.DraftConditionEditor.form">
-    <SectionHeader>Quickstart</SectionHeader>
+    <SectionHeader>{{ actionText('Quickstart') }}</SectionHeader>
     <SectionDescription>
-      This prefilled action package will resupply your base with materials for a given number of
-      days.
+      {{
+        actionText(
+          'This prefilled action package will resupply your base with materials for a given number of days.',
+        )
+      }}
       <br />
-      The created action package will have two actions: buy missing materials from the CX, then
-      transfer them to the configured (next step) ship.
+      {{
+        actionText(
+          'The created action package will have two actions: buy missing materials from the CX, then transfer them to the configured (next step) ship.',
+        )
+      }}
       <br />
-      After clicking "Create", you will be taken to the action package runner. Once there, first
-      configure the target ship, then press "Execute" and press "Act" until the package is done.
+      {{
+        actionText(
+          'After clicking "Create", you will be taken to the action package runner. Once there, first configure the target ship, then press "Execute" and press "Act" until the package is done.',
+        )
+      }}
       <br />
-      <mark>Note: You need a ship parked at the selected CX for this to work.</mark>
+      <mark>{{
+        actionText('Note: You need a ship parked at the selected CX for this to work.')
+      }}</mark>
     </SectionDescription>
     <form>
-      <Active label="Name">
+      <Active :label="actionText('Name')">
         <TextInput v-model="name" />
       </Active>
-      <Active label="CX to Resupply From">
+      <Active :label="actionText('CX to Resupply From')">
         <SelectInput v-model="cx" :options="cxes" />
       </Active>
-      <Active label="Planet to Resupply">
+      <Active :label="actionText('Planet to Resupply')">
         <SelectInput v-model="planet" :options="planets" />
       </Active>
-      <Active label="Resupply Days">
+      <Active :label="actionText('Resupply Days')">
         <NumberInput v-model="days" float />
       </Active>
       <Commands>
-        <PrunButton primary :disabled="!canCreate" @click="onCreateClick">CREATE</PrunButton>
+        <PrunButton primary :disabled="!canCreate" @click="onCreateClick">
+          {{ actionText('CREATE') }}
+        </PrunButton>
       </Commands>
     </form>
   </div>

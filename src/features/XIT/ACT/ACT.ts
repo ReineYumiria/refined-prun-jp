@@ -1,3 +1,4 @@
+import { actionText } from './action-text';
 import './actions/cont-ship/cont-ship';
 import './actions/cont-trade/cont-trade';
 import './actions/cx-buy/cx-buy';
@@ -15,14 +16,14 @@ xit.add({
   command: ['ACT', 'ACTION'],
   name: parameters => {
     if (parameters.length === 0) {
-      return 'ACTION PACKAGES';
+      return actionText('ACTION PACKAGES');
     }
     if (parameters[0].toUpperCase() == 'GEN' || parameters[0].toUpperCase() == 'EDIT') {
-      return 'EDIT ACTION PACKAGE';
+      return actionText('EDIT ACTION PACKAGE');
     }
-    return 'EXECUTE ACTION PACKAGE';
+    return actionText('EXECUTE ACTION PACKAGE');
   },
-  description: 'Allows to automate certain tasks.',
+  description: actionText('Allows to automate certain tasks.'),
   optionalParameters: 'GEN and/or Action Name',
   contextItems: parameters => (parameters.length > 0 ? [{ cmd: 'XIT ACT' }] : []),
   component: () => ACT,

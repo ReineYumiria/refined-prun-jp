@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { settingsText as s, settingsOptions } from '@src/infrastructure/i18n/settings-text';
 import PrunButton from '@src/components/PrunButton.vue';
 import SectionHeader from '@src/components/SectionHeader.vue';
 import Tooltip from '@src/components/Tooltip.vue';
@@ -28,6 +29,7 @@ import dayjs from 'dayjs';
 import { vDraggable } from 'vue-draggable-plus';
 import { grip } from '@src/components/grip';
 import GripChar from '@src/components/grip/GripChar.vue';
+import { t } from '@src/infrastructure/i18n';
 
 const isDefault24 = computed(() => {
   return hhForXitSet.value(dayjs.duration(12, 'hours').asMilliseconds()) === '13';
@@ -134,9 +136,13 @@ function deleteSidebarButton(index: number) {
 }
 
 function confirmResetSidebar(ev: Event) {
-  showConfirmationOverlay(ev, () => {
-    userData.settings.sidebar = structuredClone(initialUserData.settings.sidebar);
-  });
+  showConfirmationOverlay(
+    ev,
+    () => {
+      userData.settings.sidebar = structuredClone(initialUserData.settings.sidebar);
+    },
+    { message: s('Are you sure?'), confirmLabel: s('Confirm') },
+  );
 }
 
 function importUserDataAndReload() {
@@ -155,90 +161,120 @@ async function restoreBackupAndReload(ev: Event, backup: UserDataBackup) {
       window.location.reload();
     },
     {
-      message:
+      message: s(
         'Are you sure you want to restore this backup? This will overwrite your current data.',
+      ),
+      confirmLabel: s('Confirm'),
     },
   );
 }
 
 function confirmDeleteBackup(ev: Event, backup: UserDataBackup) {
-  showConfirmationOverlay(ev, () => deleteUserDataBackup(backup));
+  showConfirmationOverlay(ev, () => deleteUserDataBackup(backup), {
+    message: s('Are you sure?'),
+    confirmLabel: s('Confirm'),
+  });
 }
 
 function confirmResetAllData(ev: Event) {
-  showConfirmationOverlay(ev, async () => {
-    resetUserData();
-    await saveUserData();
-    window.location.reload();
-  });
+  showConfirmationOverlay(
+    ev,
+    async () => {
+      resetUserData();
+      await saveUserData();
+      window.location.reload();
+    },
+    { message: s('Are you sure?'), confirmLabel: s('Confirm') },
+  );
 }
 </script>
 
 <template>
-  <SectionHeader>Appearance</SectionHeader>
+  <SectionHeader>{{ s('Appearance') }}</SectionHeader>
   <form>
-    <Active label="Time format">
-      <SelectInput v-model="timeFormat" :options="timeFormats" />
+    <Active :label="s('Time format')">
+      <SelectInput v-model="timeFormat" :options="settingsOptions(timeFormats)" />
     </Active>
-    <Active label="Default CX Chart Type">
-      <SelectInput v-model="userData.settings.defaultChartType" :options="exchangeChartTypes" />
+    <Active :label="s('Default CX Chart Type')">
+      <SelectInput
+        v-model="userData.settings.defaultChartType"
+        :options="settingsOptions(exchangeChartTypes)" />
     </Active>
   </form>
   <SectionHeader>
-    Currency Symbol
+    {{ s('Currency Symbol') }}
     <Tooltip
       :class="$style.tooltip"
-      tooltip="Currency symbol used when displaying money values.
-       Only shown in UI added by Refined PrUn." />
+      :tooltip="
+        s(
+          'Currency symbol used when displaying money values. Only shown in UI added by Refined PrUn.',
+        )
+      " />
   </SectionHeader>
   <form>
-    <Active label="Symbol">
-      <SelectInput v-model="currencySettings.preset" :options="currencyPresets" />
+    <Active :label="s('Symbol')">
+      <SelectInput v-model="currencySettings.preset" :options="settingsOptions(currencyPresets)" />
     </Active>
-    <Active v-if="currencySettings.preset === 'CUSTOM'" label="Custom symbol">
+    <Active v-if="currencySettings.preset === 'CUSTOM'" :label="s('Custom symbol')">
       <TextInput v-model="currencySettings.custom" />
     </Active>
-    <Active v-if="currencySettings.preset !== 'DEFAULT'" label="Position">
-      <SelectInput v-model="currencySettings.position" :options="currencyPosition" />
+    <Active v-if="currencySettings.preset !== 'DEFAULT'" :label="s('Position')">
+      <SelectInput
+        v-model="currencySettings.position"
+        :options="settingsOptions(currencyPosition)" />
     </Active>
     <Active
       v-if="currencySettings.preset !== 'DEFAULT'"
-      label="Spacing"
-      tooltip="The space between symbol and value.">
-      <SelectInput v-model="currencySettings.spacing" :options="currencySpacing" />
+      :label="s('Spacing')"
+      :tooltip="s('The space between symbol and value.')">
+      <SelectInput v-model="currencySettings.spacing" :options="settingsOptions(currencySpacing)" />
     </Active>
   </form>
-  <SectionHeader>Burn Settings</SectionHeader>
+  <SectionHeader>{{ t('burn.settings', 'Burn Settings') }}</SectionHeader>
   <form>
     <Active
-      label="Red"
-      tooltip="Threshold for red consumable level in burn calculations (in days).">
+      :label="t('burn.red', 'Red')"
+      :tooltip="
+        t('burn.redTooltip', 'Threshold for red consumable level in burn calculations (in days).')
+      ">
       <NumberInput v-model="userData.settings.burn.red" float />
     </Active>
     <Active
-      label="Yellow"
-      tooltip="Threshold for yellow consumable level in burn calculations (in days).">
+      :label="t('burn.yellow', 'Yellow')"
+      :tooltip="
+        t(
+          'burn.yellowTooltip',
+          'Threshold for yellow consumable level in burn calculations (in days).',
+        )
+      ">
       <NumberInput v-model="userData.settings.burn.yellow" float />
     </Active>
     <Active
-      label="Resupply"
-      tooltip="Default target amount of supplied days for the 'Need' column in XIT BURN.
-       Can be overridden per planet in XIT PLS.">
+      :label="t('burn.resupplyDays', 'Resupply')"
+      :tooltip="
+        t(
+          'burn.resupplyTooltip',
+          `Default target amount of supplied days for the 'Need' column in XIT BURN. Can be overridden per planet in XIT PLS.`,
+        )
+      ">
       <NumberInput v-model="userData.settings.burn.resupply" float />
     </Active>
   </form>
   <SectionHeader>
-    Left Sidebar Buttons
+    {{ s('Left Sidebar Buttons') }}
     <Tooltip
       :class="$style.tooltip"
-      tooltip="Create hotkeys on the left sidebar.
-         The first value is what will be displayed, the second is the command." />
+      :tooltip="
+        s(
+          'Create hotkeys on the left sidebar. The first value is what will be displayed, the second is the command.',
+        )
+      " />
   </SectionHeader>
   <form v-draggable="[userData.settings.sidebar, grip.draggable]">
     <Active
       v-for="(button, i) in userData.settings.sidebar"
       :key="objectId(button)"
-      :label="`Button ${i + 1}`"
+      :label="t('settings.buttonNumber', 'Button {number}', { number: String(i + 1) })"
       :class="$style.sidebarRow">
       <div :class="$style.sidebarInputPair">
         <GripChar :class="[$style.grip, grip.class]" />
@@ -250,38 +286,40 @@ function confirmResetAllData(ev: Event) {
   </form>
   <form>
     <Commands>
-      <PrunButton primary @click="confirmResetSidebar">RESET</PrunButton>
-      <PrunButton primary @click="addSidebarButton">ADD NEW</PrunButton>
+      <PrunButton primary @click="confirmResetSidebar">{{ s('RESET') }}</PrunButton>
+      <PrunButton primary @click="addSidebarButton">{{ s('ADD NEW') }}</PrunButton>
     </Commands>
   </form>
-  <SectionHeader>Import/Export</SectionHeader>
+  <SectionHeader>{{ s('Import/Export') }}</SectionHeader>
   <form>
     <Commands>
-      <PrunButton primary @click="importUserDataAndReload">Import User Data</PrunButton>
-      <PrunButton primary @click="exportUserData">Export User Data</PrunButton>
+      <PrunButton primary @click="importUserDataAndReload">{{ s('Import User Data') }}</PrunButton>
+      <PrunButton primary @click="exportUserData">{{ s('Export User Data') }}</PrunButton>
     </Commands>
   </form>
   <template v-if="backups.length > 0">
-    <SectionHeader>Backups</SectionHeader>
+    <SectionHeader>{{ s('Backups') }}</SectionHeader>
     <form>
       <Commands
         v-for="backup in backups"
         :key="backup.timestamp"
         :label="ddmmyyyy(backup.timestamp) + ' ' + hhmm(backup.timestamp)">
         <PrunButton primary @click="downloadBackup(backup.data, backup.timestamp)">
-          Export
+          {{ s('Export') }}
         </PrunButton>
         <PrunButton primary @click="restoreBackupAndReload($event, backup.data)">
-          Restore
+          {{ s('Restore') }}
         </PrunButton>
-        <PrunButton danger @click="confirmDeleteBackup($event, backup)">Delete</PrunButton>
+        <PrunButton danger @click="confirmDeleteBackup($event, backup)">{{
+          s('Delete')
+        }}</PrunButton>
       </Commands>
     </form>
   </template>
-  <SectionHeader>Danger Zone</SectionHeader>
+  <SectionHeader>{{ s('Danger Zone') }}</SectionHeader>
   <form>
     <Commands>
-      <PrunButton danger @click="confirmResetAllData">Reset All Data</PrunButton>
+      <PrunButton danger @click="confirmResetAllData">{{ s('Reset All Data') }}</PrunButton>
     </Commands>
   </form>
 </template>

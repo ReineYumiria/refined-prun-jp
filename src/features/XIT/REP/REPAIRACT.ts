@@ -1,3 +1,4 @@
+import { t } from '@src/infrastructure/i18n';
 import '@src/features/XIT/ACT/actions/cx-buy/cx-buy';
 import '@src/features/XIT/ACT/actions/mtra/mtra';
 import '@src/features/XIT/ACT/material-groups/repair/repair';
@@ -12,11 +13,14 @@ xit.add({
     if (parameters[0]) {
       const site = sitesStore.getByPlanetNaturalIdOrName(parameters[0]);
       const name = site ? getEntityNameFromAddress(site.address) : parameters[0];
-      return `REPAIR ACTION - ${name}`;
+      return t('repair.actionNamed', 'REPAIR ACTION - {name}', { name: String(name) });
     }
-    return 'REPAIR ACTION';
+    return t('repair.actionTitle', 'REPAIR ACTION');
   },
-  description: 'Executes a repair action package for a planet using XIT REP settings.',
+  description: t(
+    'repair.actionDescription',
+    'Executes a repair action package for a planet using XIT REP settings.',
+  ),
   mandatoryParameters: 'Planet Identifier',
   component: () => RepairActWindow,
 });

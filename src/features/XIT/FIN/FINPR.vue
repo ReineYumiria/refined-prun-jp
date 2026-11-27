@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { financialText as f } from '@src/features/XIT/FIN/financial-text';
 import { sitesStore } from '@src/infrastructure/prun-api/data/sites';
 import FinHeader from '@src/features/XIT/FIN/FinHeader.vue';
 import KeyFigures from '@src/features/XIT/FIN/KeyFigures.vue';
@@ -48,19 +49,19 @@ function profitClass(value: number) {
 
 <template>
   <div>
-    <FinHeader>Production Overview</FinHeader>
+    <FinHeader>{{ f('Production Overview') }}</FinHeader>
     <KeyFigures :figures="figures" />
-    <FinHeader>Breakdown by Planet</FinHeader>
+    <FinHeader>{{ f('Breakdown by Planet') }}</FinHeader>
     <table>
       <colgroup span="6" style="width: calc(100% / 6)"></colgroup>
       <thead>
         <tr>
-          <th>Name</th>
-          <th>Cost</th>
-          <th>Repairs</th>
-          <th>Revenue</th>
-          <th>Profit</th>
-          <th>Margin</th>
+          <th>{{ f('Name') }}</th>
+          <th>{{ f('Cost') }}</th>
+          <th>{{ f('Repairs') }}</th>
+          <th>{{ f('Revenue') }}</th>
+          <th>{{ f('Profit') }}</th>
+          <th>{{ f('Margin') }}</th>
         </tr>
       </thead>
       <tbody>

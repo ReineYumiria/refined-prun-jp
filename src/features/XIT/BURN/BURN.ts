@@ -1,6 +1,7 @@
 import BURN from '@src/features/XIT/BURN/BURN.vue';
 import { sitesStore } from '@src/infrastructure/prun-api/data/sites';
 import { getEntityNameFromAddress } from '@src/infrastructure/prun-api/data/addresses';
+import { t } from '@src/infrastructure/i18n';
 
 xit.add({
   command: 'BURN',
@@ -9,11 +10,11 @@ xit.add({
       const site = sitesStore.getByPlanetNaturalIdOrName(parameters[0]);
       if (site) {
         const name = getEntityNameFromAddress(site.address);
-        return `BURN - ${name}`;
+        return `${t('burn.title', 'BURN')} - ${name}`;
       }
     }
 
-    return 'BURN';
+    return t('burn.title', 'BURN');
   },
   description: 'Shows the number of days of consumables left.',
   optionalParameters: 'Planet Identifier(s), OVERALL, NOT',

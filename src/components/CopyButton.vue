@@ -2,8 +2,9 @@
 import PrunButton from '@src/components/PrunButton.vue';
 import { useClipboard } from '@src/hooks/use-clipboard';
 
-const { copyFn } = defineProps<{
+const { copyFn, copiedTooltip = 'Copied!' } = defineProps<{
   copyFn: () => string;
+  copiedTooltip?: string;
 }>();
 
 const { copied, copy } = useClipboard();
@@ -17,8 +18,8 @@ async function onClick() {
   <PrunButton
     primary
     data-tooltip-position="top"
-    :data-tooltip="copied ? 'Copied!' : undefined"
+    :data-tooltip="copied ? copiedTooltip : undefined"
     @click="onClick">
-    COPY
+    <slot>COPY</slot>
   </PrunButton>
 </template>

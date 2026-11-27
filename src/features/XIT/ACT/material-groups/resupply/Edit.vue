@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText, actionOptions } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import { sitesStore } from '@src/infrastructure/prun-api/data/sites';
 import { getEntityNameFromAddress } from '@src/infrastructure/prun-api/data/addresses';
@@ -64,29 +65,39 @@ defineExpose({ validate, save });
 </script>
 
 <template>
-  <Active label="Planet" :error="planetError">
-    <SelectInput v-model="planet" :options="planets" />
+  <Active :label="actionText('Planet')" :error="planetError">
+    <SelectInput v-model="planet" :options="actionOptions(planets)" />
   </Active>
   <Active
-    label="Days"
-    tooltip="The number of days of supplies to refill the planet with."
+    :label="actionText('Days')"
+    :tooltip="actionText('The number of days of supplies to refill the planet with.')"
     :error="daysError">
     <NumberInput v-if="!configureDaysOnExecution" v-model="days" float />
-    <RadioItem v-model="configureDaysOnExecution">configure on execution</RadioItem>
+    <RadioItem v-model="configureDaysOnExecution">{{
+      actionText('configure on execution')
+    }}</RadioItem>
   </Active>
   <Active
-    label="Material Exclusions"
-    tooltip="Materials to be excluded from the group. List material tickers separated by commas.">
+    :label="actionText('Material Exclusions')"
+    :tooltip="
+      actionText(
+        'Materials to be excluded from the group. List material tickers separated by commas.',
+      )
+    ">
     <TextInput v-model="exclusions" />
   </Active>
   <Active
-    label="Use Base Inv"
-    tooltip="Whether to count the materials currently in the base towards the totals.">
-    <RadioItem v-model="useBaseInventory">use base inv</RadioItem>
+    :label="actionText('Use Base Inv')"
+    :tooltip="
+      actionText('Whether to count the materials currently in the base towards the totals.')
+    ">
+    <RadioItem v-model="useBaseInventory">{{ actionText('use base inv') }}</RadioItem>
   </Active>
   <Active
-    label="Workforce Only"
-    tooltip="Whether to limit the materials in the group to workforce consumables only.">
-    <RadioItem v-model="workforceOnly">workforce only</RadioItem>
+    :label="actionText('Workforce Only')"
+    :tooltip="
+      actionText('Whether to limit the materials in the group to workforce consumables only.')
+    ">
+    <RadioItem v-model="workforceOnly">{{ actionText('workforce only') }}</RadioItem>
   </Active>
 </template>

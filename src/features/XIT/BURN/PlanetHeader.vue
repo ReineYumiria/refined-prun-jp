@@ -7,6 +7,7 @@ import { countDays } from '@src/features/XIT/BURN/utils';
 import { planetContextMenu } from '@src/components/planet-context-menu/planet-context-menu';
 import { useTileState } from '@src/features/XIT/BURN/tile-state';
 import fa from '@src/utils/font-awesome.module.css';
+import { t } from '@src/infrastructure/i18n';
 
 const { burn } = defineProps<{
   burn: PlanetBurn;
@@ -21,8 +22,8 @@ const excludeInbound = useTileState('excludeInbound');
 const includesInbound = computed(() => !excludeInbound.value.includes(burn.naturalId));
 const inboundTooltip = computed(() =>
   includesInbound.value
-    ? 'Includes inbound cargo. Click to exclude it.'
-    : 'Excludes inbound cargo. Click to include it.',
+    ? t('burn.includesInbound', 'Includes inbound cargo. Click to exclude it.')
+    : t('burn.excludesInbound', 'Excludes inbound cargo. Click to include it.'),
 );
 const days = computed(() => countDays(burn.burn));
 const nameColspan = computed(() => (io.value ? 6 : 4));
@@ -44,7 +45,7 @@ function toggleInbound() {
       <span v-if="hasMinimize" :class="$style.minimize">
         {{ minimized ? '+' : '-' }}
       </span>
-      <span>{{ burn.planetName }}</span>
+      <span>{{ burn.naturalId ? burn.planetName : t('burn.overall', 'Overall') }}</span>
       <button
         v-if="hasInboundShips"
         type="button"

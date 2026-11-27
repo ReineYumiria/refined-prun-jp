@@ -29,6 +29,10 @@ const mocks = vi.hoisted(() => ({
     'onUpdate:modelValue'?: (value: string) => void;
   }[],
 }));
+vi.mock('@src/infrastructure/i18n', async () => {
+  const { createTranslator } = await import('@src/infrastructure/i18n/create-translator');
+  return { t: createTranslator(() => mocks.locale), getExtensionLocale: () => mocks.locale };
+});
 vi.mock('@src/infrastructure/prun-ui/i18n', () => ({ L: {} }));
 vi.mock('@src/infrastructure/prun-ui/prun-css', () => ({ C: new Proxy({}, { get: () => ({}) }) }));
 vi.mock('@src/store/user-data', () => ({
@@ -144,8 +148,8 @@ describe('ACT Quickstart initial rendering', () => {
     async locale => {
       mocks.locale = locale;
       const html = await renderToString(createSSRApp(Quickstart));
-      expect(html).toContain('CX to Resupply From');
-      expect(html).toContain('Resupply Days');
+      expect(html).toContain(locale === 'ja' ? '購入元のCX' : 'CX to Resupply From');
+      expect(html).toContain(locale === 'ja' ? '補充日数' : 'Resupply Days');
       expect(mocks.button?.disabled).toBe(true);
       mocks.button?.onClick?.();
       expect(mocks.packages).toEqual([]);
@@ -158,7 +162,7 @@ describe('ACT Quickstart initial rendering', () => {
     async ({ rows }) => {
       mocks.data.warehouses = rows;
       mocks.data.sites = [{ address: 'Planet A' }];
-      expect(await renderToString(createSSRApp(Quickstart))).toContain('CX to Resupply From');
+      expect(await renderToString(createSSRApp(Quickstart))).toContain('購入元のCX');
       expect(mocks.button?.disabled).toBe(true);
     },
   );

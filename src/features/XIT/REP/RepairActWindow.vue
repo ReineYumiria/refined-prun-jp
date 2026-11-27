@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@src/infrastructure/i18n';
 import { useXitParameters } from '@src/hooks/use-xit-parameters';
 import { useMinBufferHeight } from '@src/hooks/use-min-buffer-height';
 import ExecuteActionPackage from '@src/features/XIT/ACT/ExecuteActionPackage.vue';
@@ -51,6 +52,8 @@ const pkg = computed(
 </script>
 
 <template>
-  <div v-if="!planetName">Planet "{{ naturalId }}" not found.</div>
+  <div v-if="!planetName">{{
+    t('repair.planetMissing', 'Planet "{name}" not found.', { name: naturalId })
+  }}</div>
   <ExecuteActionPackage v-else :pkg="pkg" />
 </template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import SelectInput from '@src/components/forms/SelectInput.vue';
 import { Config } from '@src/features/XIT/ACT/actions/mtra/config';
@@ -47,7 +48,7 @@ function getOptions(storages: PrunApi.Store[]) {
 
 <template>
   <form>
-    <Active label="From">
+    <Active :label="actionText('From')">
       <SelectInput v-model="config.origin" :options="originOptions" />
     </Active>
   </form>

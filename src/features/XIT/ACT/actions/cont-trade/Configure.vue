@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import Passive from '@src/components/forms/Passive.vue';
 import SelectInput from '@src/components/forms/SelectInput.vue';
@@ -31,10 +32,10 @@ watchEffect(() => {
 
 <template>
   <form>
-    <Active v-if="data.contLocation === configurableValue" label="Location">
+    <Active v-if="data.contLocation === configurableValue" :label="actionText('Location')">
       <SelectInput v-model="config.location" :options="locations" />
     </Active>
-    <Passive v-else label="Location">
+    <Passive v-else :label="actionText('Location')">
       <span>{{ displayLocationValue(data.contLocation) }}</span>
     </Passive>
   </form>

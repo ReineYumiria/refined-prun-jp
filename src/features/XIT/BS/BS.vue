@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { t } from '@src/infrastructure/i18n';
+import { productionHeaderText } from '@src/infrastructure/i18n/production-headers';
+import { baseWarehouseText } from '@src/infrastructure/i18n/base-text';
 import FilterRow from '@src/components/FilterRow.vue';
 import LoadingSpinner from '@src/components/LoadingSpinner.vue';
 import RadioItem from '@src/components/forms/RadioItem.vue';
@@ -152,7 +155,7 @@ const filteredBases = computed(() => {
   <template v-else>
     <FilterRow>
       <div :class="$style.searchContainer">
-        Planet:&nbsp;
+        {{ productionHeaderText('planet') }}:&nbsp;
         <TextInput v-model="planetFilter" />
         <PrunButton
           v-if="planetFilter"
@@ -169,40 +172,48 @@ const filteredBases = computed(() => {
       <RadioItem v-model="showInv" horizontal>INV</RadioItem>
       <RadioItem v-model="showWar" horizontal>WAR</RadioItem>
       <div :class="$style.spacer" />
-      <PrunButton primary @click="showBuffer('XIT AGT')">AGENT</PrunButton>
-      <PrunButton primary @click="showBuffer('XIT DSP')">DISPATCH</PrunButton>
+      <PrunButton primary @click="showBuffer('XIT AGT')">{{
+        t('bases.agent', 'AGENT')
+      }}</PrunButton>
+      <PrunButton primary @click="showBuffer('XIT DSP')">{{
+        t('bases.dispatch', 'DISPATCH')
+      }}</PrunButton>
     </FilterRow>
     <table :class="$style.table">
       <thead>
         <tr>
           <th :class="[$style.narrowCol, $style.sortable]" @click="setSort('name')">
-            Planet
+            {{ productionHeaderText('planet') }}
             <span :class="isSorted('name') ? $style.sortActive : $style.sortInactive">
               {{ getSortIndicator('name') }}
             </span>
           </th>
-          <th v-if="showCmds" :class="[$style.narrowCol, $style.centered]">CMD</th>
+          <th v-if="showCmds" :class="[$style.narrowCol, $style.centered]">{{
+            t('burn.commands', 'CMD')
+          }}</th>
           <th
             v-if="showBurn"
             :class="[$style.narrowCol, $style.sortable, $style.centered]"
             @click="setSort('burn')">
-            Burn
+            {{ t('burn.days', 'Burn') }}
             <span :class="isSorted('burn') ? $style.sortActive : $style.sortInactive">
               {{ getSortIndicator('burn') }}
             </span>
           </th>
-          <th v-if="showProd" :class="[$style.narrowCol, $style.centered]">Prod</th>
+          <th v-if="showProd" :class="[$style.narrowCol, $style.centered]">{{
+            t('production.production', 'Prod')
+          }}</th>
           <th
             v-if="showRepair"
             :class="[$style.narrowCol, $style.sortable, $style.centered]"
             @click="setSort('repair')">
-            Rep
+            {{ t('bases.repairAge', 'Rep') }}
             <span :class="isSorted('repair') ? $style.sortActive : $style.sortInactive">
               {{ getSortIndicator('repair') }}
             </span>
           </th>
-          <th v-if="showInv" :class="$style.invCol">Inv</th>
-          <th v-if="showWar" :class="$style.warCol">War</th>
+          <th v-if="showInv" :class="$style.invCol">{{ t('burn.inventory', 'Inv') }}</th>
+          <th v-if="showWar" :class="$style.warCol">{{ baseWarehouseText('War') }}</th>
         </tr>
       </thead>
       <tbody>

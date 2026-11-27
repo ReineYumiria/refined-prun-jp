@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { financialText as f } from '@src/features/XIT/FIN/financial-text';
 import { calculateLocationAssets } from '@src/core/financials';
 import KeyFigures from '@src/features/XIT/FIN/KeyFigures.vue';
 import FinHeader from '@src/features/XIT/FIN/FinHeader.vue';
@@ -120,16 +121,16 @@ const figures = computed(() => {
 </script>
 
 <template>
-  <FinHeader>Key Figures</FinHeader>
+  <FinHeader>{{ f('Key Figures') }}</FinHeader>
   <KeyFigures :figures="figures" />
-  <FinHeader>Inventory Breakdown</FinHeader>
+  <FinHeader>{{ f('Inventory Breakdown') }}</FinHeader>
   <table>
     <thead>
       <tr>
-        <th>Name</th>
-        <th>Non-Current Assets</th>
-        <th>Current Assets</th>
-        <th>Total Assets</th>
+        <th>{{ f('Name') }}</th>
+        <th>{{ f('Non-Current Assets') }}</th>
+        <th>{{ f('Current Assets') }}</th>
+        <th>{{ f('Total Assets') }}</th>
       </tr>
     </thead>
     <tbody>

@@ -3,6 +3,7 @@ import { PlatformProduction } from '@src/core/production';
 import MaterialIcon from '@src/components/MaterialIcon.vue';
 import IconCell from './IconCell.vue';
 import { timestampEachMinute } from '@src/utils/dayjs';
+import { t } from '@src/infrastructure/i18n';
 
 const $style = useCssModule();
 
@@ -111,9 +112,14 @@ const hasStacks = computed(() => allStackedOrders.value.some(x => x.count > 1));
 const formatTime = (ts: number) => {
   const mins = Math.max(0, Math.floor((ts - timestampEachMinute.value) / 60000));
   if (mins === 0) {
-    return 'Finishing...';
+    return t('production.finishing', 'Finishing...');
   }
-  return mins > 60 ? `in ${Math.floor(mins / 60)}h ${mins % 60}m` : `in ${mins}m`;
+  return mins > 60
+    ? t('production.inHoursMinutes', 'in {hours}h {minutes}m', {
+        hours: String(Math.floor(mins / 60)),
+        minutes: String(mins % 60),
+      })
+    : t('production.inMinutes', 'in {minutes}m', { minutes: String(mins) });
 };
 </script>
 
@@ -124,8 +130,8 @@ const formatTime = (ts: number) => {
         <tr v-if="headers" :class="$style.headerRow">
           <th />
           <th v-if="hasStacks" />
-          <th :class="$style.numericColumn">Qty</th>
-          <th :class="$style.numericColumn">Status / ETA</th>
+          <th :class="$style.numericColumn">{{ t('production.quantity', 'Qty') }}</th>
+          <th :class="$style.numericColumn">{{ t('production.statusEta', 'Status / ETA') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -139,10 +145,21 @@ const formatTime = (ts: number) => {
           <td :class="$style.numericColumn">{{ group.isPlaceholder ? '-' : group.amount }}</td>
           <td :class="[$style.numericColumn, statusClass(group)]">
             <template v-if="group.isPlaceholder">
-              {{ group.label }}
+              {{
+                t(
+                  group.isQueued ? 'production.notQueued' : 'production.inactive',
+                  group.label ?? '',
+                )
+              }}
             </template>
             <template v-else>
-              {{ group.isQueued ? 'Queued' : group.ts ? formatTime(group.ts) : 'Error' }}
+              {{
+                group.isQueued
+                  ? t('production.queued', 'Queued')
+                  : group.ts
+                    ? formatTime(group.ts)
+                    : t('production.error', 'Error')
+              }}
             </template>
           </td>
         </tr>

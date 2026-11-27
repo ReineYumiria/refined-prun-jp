@@ -30,11 +30,11 @@ function calculateVolume(amount: PrunApi.MaterialAmount) {
     <thead>
       <tr>
         <th />
-        <th>Count</th>
-        <th>Cost</th>
-        <th>Weight</th>
-        <th>Volume</th>
-        <th>Actions</th>
+        <th><slot name="count">Count</slot></th>
+        <th><slot name="cost">Cost</slot></th>
+        <th><slot name="weight">Weight</slot></th>
+        <th><slot name="volume">Volume</slot></th>
+        <th><slot name="actions">Actions</slot></th>
       </tr>
     </thead>
     <tbody>
@@ -43,7 +43,7 @@ function calculateVolume(amount: PrunApi.MaterialAmount) {
           {{ collapsed ? '+' : '-' }}
         </td>
         <td v-else />
-        <td :class="$style.total">Total</td>
+        <td :class="$style.total"><slot name="total">Total</slot></td>
         <td>{{ formatCurrency(sumBy(sorted, calcMaterialAmountPrice)) }}</td>
         <td>{{ fixed2(sumBy(sorted, calculateWeight)) }}t</td>
         <td>{{ fixed2(sumBy(sorted, calculateVolume)) }}m³</td>

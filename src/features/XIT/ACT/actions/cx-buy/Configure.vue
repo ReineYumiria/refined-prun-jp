@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import SelectInput from '@src/components/forms/SelectInput.vue';
 import RadioItem from '@src/components/forms/RadioItem.vue';
@@ -16,11 +17,11 @@ config.exchange ??= exchanges[0];
   <form>
     <Active
       v-if="data.skippable"
-      label="Skip CX Buy"
-      tooltip="Whether to skip purchasing materials and only perform the transfer.">
-      <RadioItem v-model="config.skip">skip cx buy</RadioItem>
+      :label="actionText('Skip CX Buy')"
+      :tooltip="actionText('Whether to skip purchasing materials and only perform the transfer.')">
+      <RadioItem v-model="config.skip">{{ actionText('skip cx buy') }}</RadioItem>
     </Active>
-    <Active v-if="!config.skip" label="Exchange">
+    <Active v-if="!config.skip" :label="actionText('Exchange')">
       <SelectInput v-model="config.exchange" :options="exchanges" />
     </Active>
   </form>

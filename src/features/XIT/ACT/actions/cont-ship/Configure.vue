@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import Passive from '@src/components/forms/Passive.vue';
 import SelectInput from '@src/components/forms/SelectInput.vue';
@@ -95,19 +96,19 @@ watchEffect(() => {
 
 <template>
   <form>
-    <Active v-if="data.contOrigin === configurableValue" label="From">
+    <Active v-if="data.contOrigin === configurableValue" :label="actionText('From')">
       <SelectInput v-model="config.origin" :options="locations" />
     </Active>
-    <Passive v-else label="From">
+    <Passive v-else :label="actionText('From')">
       <span>{{ displayLocationValue(data.contOrigin) }}</span>
     </Passive>
-    <Active v-if="data.contDest === configurableValue" label="To">
+    <Active v-if="data.contDest === configurableValue" :label="actionText('To')">
       <SelectInput v-model="config.destination" :options="locations" />
     </Active>
-    <Passive v-else label="To">
+    <Passive v-else :label="actionText('To')">
       <span>{{ displayLocationValue(data.contDest) }}</span>
     </Passive>
-    <Active v-if="data.autoProvision" label="Auto-provision">
+    <Active v-if="data.autoProvision" :label="actionText('Auto-provision')">
       <SelectInput v-model="config.autoProvisionStoreId" :options="storeOptions" />
     </Active>
   </form>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText, actionStatusText } from '@src/features/XIT/ACT/action-text';
 import ActionBar from '@src/components/ActionBar.vue';
 import PrunButton from '@src/components/PrunButton.vue';
 import Header from '@src/components/Header.vue';
@@ -180,42 +181,50 @@ function clearLog() {
     </ConfigWindow>
     <LogWindow v-else :messages="log" :scrolling="logScrolling" :class="$style.mainWindow" />
     <div :class="$style.status">
-      <span>Status: </span>
-      <span v-if="status">{{ status }}</span>
-      <span v-else-if="shouldShowConfigure">Configure group parameters ↑</span>
-      <span v-else>Press Execute to start</span>
+      <span>{{ actionText('Status:') }} </span>
+      <span v-if="status">{{ actionStatusText(status) }}</span>
+      <span v-else-if="shouldShowConfigure">{{ actionText('Configure group parameters ↑') }}</span>
+      <span v-else>{{ actionText('Press Execute to start') }}</span>
     </div>
     <ActionBar :class="$style.actionBar">
       <template v-if="shouldShowConfigure">
         <PrunButton primary :disabled="!isValidConfig" @click="onConfigureApplyClick">
-          APPLY
+          {{ actionText('APPLY') }}
         </PrunButton>
       </template>
       <template v-else-if="isPreviewing">
-        <PrunButton v-if="needsConfigure" primary @click="onConfigureClick">CONFIGURE</PrunButton>
-        <PrunButton disabled>PREVIEW</PrunButton>
-        <PrunButton disabled>EXECUTE</PrunButton>
+        <PrunButton v-if="needsConfigure" primary @click="onConfigureClick">{{
+          actionText('CONFIGURE')
+        }}</PrunButton>
+        <PrunButton disabled>{{ actionText('PREVIEW') }}</PrunButton>
+        <PrunButton disabled>{{ actionText('EXECUTE') }}</PrunButton>
       </template>
       <template v-else-if="!isRunning">
-        <PrunButton v-if="needsConfigure" primary @click="onConfigureClick">CONFIGURE</PrunButton>
-        <PrunButton primary @click="onPreviewClick">PREVIEW</PrunButton>
+        <PrunButton v-if="needsConfigure" primary @click="onConfigureClick">{{
+          actionText('CONFIGURE')
+        }}</PrunButton>
+        <PrunButton primary @click="onPreviewClick">{{ actionText('PREVIEW') }}</PrunButton>
         <PrunButton primary :class="$style.executeButton" @click="onExecuteClick">
-          EXECUTE
+          {{ actionText('EXECUTE') }}
         </PrunButton>
       </template>
       <template v-else>
-        <PrunButton v-if="needsConfigure" primary disabled>CONFIGURE</PrunButton>
-        <PrunButton primary disabled>PREVIEW</PrunButton>
+        <PrunButton v-if="needsConfigure" primary disabled>{{
+          actionText('CONFIGURE')
+        }}</PrunButton>
+        <PrunButton primary disabled>{{ actionText('PREVIEW') }}</PrunButton>
         <PrunButton
           danger
           :disabled="!actReady && !skipReady"
           :class="$style.executeButton"
           @click="onCancelClick">
-          CANCEL
+          {{ actionText('CANCEL') }}
         </PrunButton>
-        <PrunButton primary :disabled="!actReady" @click="onActClick">ACT</PrunButton>
+        <PrunButton primary :disabled="!actReady" @click="onActClick">{{
+          actionText('ACT')
+        }}</PrunButton>
         <PrunButton neutral :disabled="!actReady && !skipReady" @click="onSkipClick">
-          SKIP
+          {{ actionText('SKIP') }}
         </PrunButton>
       </template>
     </ActionBar>

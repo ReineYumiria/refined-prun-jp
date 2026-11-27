@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { settingsText as s } from '@src/infrastructure/i18n/settings-text';
 import ActionBar from '@src/components/ActionBar.vue';
 import PrunButton from '@src/components/PrunButton.vue';
 import SectionHeader from '@src/components/SectionHeader.vue';
@@ -91,22 +92,25 @@ function deleteRule(rule: [string, number, number]) {
 
 <template>
   <SectionHeader>
-    Override Default Buffer Sizes
+    {{ s('Override Default Buffer Sizes') }}
     <Tooltip
       position="bottom"
       :class="$style.tooltip"
-      tooltip="The first matched rule will be used. If no rules match, the default buffer size will be used.
-        You can reorganize the rules by dragging them up and down." />
+      :tooltip="
+        s(
+          'The first matched rule will be used. If no rules match, the default buffer size will be used. You can reorganize the rules by dragging them up and down.',
+        )
+      " />
   </SectionHeader>
   <ActionBar>
     <template v-if="picking">
       <PrunButton neutral>
-        {{ pickedBuffer ? 'CLICK TO PICK THIS BUFFER' : 'CLICK ANYWHERE TO CANCEL' }}
+        {{ s(pickedBuffer ? 'CLICK TO PICK THIS BUFFER' : 'CLICK ANYWHERE TO CANCEL') }}
       </PrunButton>
     </template>
     <template v-else>
-      <PrunButton primary @click="picking = true">PICK BUFFER</PrunButton>
-      <PrunButton primary @click="addNewRule">ADD NEW RULE</PrunButton>
+      <PrunButton primary @click="picking = true">{{ s('PICK BUFFER') }}</PrunButton>
+      <PrunButton primary @click="addNewRule">{{ s('ADD NEW RULE') }}</PrunButton>
     </template>
   </ActionBar>
   <table>
@@ -115,20 +119,22 @@ function deleteRule(rule: [string, number, number]) {
         <GripHeaderCell />
         <th>
           <InlineFlex>
-            Command
+            {{ s('Command') }}
             <Tooltip
               position="right"
-              tooltip="Can be a full command, a part of it, or a regular expression. Case-insensitive." />
+              :tooltip="
+                s('Can be a full command, a part of it, or a regular expression. Case-insensitive.')
+              " />
           </InlineFlex>
         </th>
-        <th>Width</th>
-        <th>Height</th>
+        <th>{{ s('Width') }}</th>
+        <th>{{ s('Height') }}</th>
         <th />
       </tr>
     </thead>
     <tbody v-if="userData.settings.buffers.length === 0">
       <tr>
-        <td colspan="5">Nothing here yet.</td>
+        <td colspan="5">{{ s('Nothing here yet.') }}</td>
       </tr>
     </tbody>
     <template v-else>
@@ -151,7 +157,7 @@ function deleteRule(rule: [string, number, number]) {
             </div>
           </td>
           <td>
-            <PrunButton danger @click="deleteRule(rule)">DELETE</PrunButton>
+            <PrunButton danger @click="deleteRule(rule)">{{ s('DELETE') }}</PrunButton>
           </td>
         </tr>
       </tbody>

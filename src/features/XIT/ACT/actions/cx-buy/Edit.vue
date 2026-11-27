@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText, actionOptions } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import Commands from '@src/components/forms/Commands.vue';
 import PrunButton from '@src/components/PrunButton.vue';
@@ -60,28 +61,36 @@ defineExpose({ validate, save });
 </script>
 
 <template>
-  <Active label="Material Group">
+  <Active :label="actionText('Material Group')">
     <SelectInput v-model="materialGroup" :options="materialGroups" />
   </Active>
-  <Active label="Exchange">
-    <SelectInput v-model="exchange" :options="exchanges" />
+  <Active :label="actionText('Exchange')">
+    <SelectInput v-model="exchange" :options="actionOptions(exchanges)" />
   </Active>
-  <Commands label="Price Limits">
-    <PrunButton primary @click="onEditPriceLimitsClick">EDIT</PrunButton>
+  <Commands :label="actionText('Price Limits')">
+    <PrunButton primary @click="onEditPriceLimitsClick">{{ actionText('EDIT') }}</PrunButton>
   </Commands>
   <Active
-    label="Buy Partial"
-    tooltip="Limit the purchase quantity to the stock available within your price limit when the package starts.">
-    <RadioItem v-model="buyPartial">buy partial</RadioItem>
+    :label="actionText('Buy Partial')"
+    :tooltip="
+      actionText(
+        'Limit the purchase quantity to the stock available within your price limit when the package starts.',
+      )
+    ">
+    <RadioItem v-model="buyPartial">{{ actionText('buy partial') }}</RadioItem>
   </Active>
   <Active
-    label="Allow Unfilled"
-    tooltip="Create a full bid order even if there is not enough stock on the CX.">
-    <RadioItem v-model="allowUnfilled">allow unfilled</RadioItem>
+    :label="actionText('Allow Unfilled')"
+    :tooltip="actionText('Create a full bid order even if there is not enough stock on the CX.')">
+    <RadioItem v-model="allowUnfilled">{{ actionText('allow unfilled') }}</RadioItem>
   </Active>
   <Active
-    label="Use CX Inventory"
-    tooltip="Whether to use stock in the CX warehouse when calculating how much needs to be bought.">
-    <RadioItem v-model="useCXInv">use cx inventory</RadioItem>
+    :label="actionText('Use CX Inventory')"
+    :tooltip="
+      actionText(
+        'Whether to use stock in the CX warehouse when calculating how much needs to be bought.',
+      )
+    ">
+    <RadioItem v-model="useCXInv">{{ actionText('use cx inventory') }}</RadioItem>
   </Active>
 </template>

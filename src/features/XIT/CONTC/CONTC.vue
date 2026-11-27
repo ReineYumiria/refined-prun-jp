@@ -10,6 +10,8 @@ import ConditionRow from '@src/features/XIT/CONTC/ConditionRow.vue';
 import { isEmpty } from 'ts-extras';
 import { compareConditions } from './compare-conditions';
 import { isFulfillable } from '@src/core/contract-conditions';
+import { t } from '@src/infrastructure/i18n';
+import { contractText } from '@src/features/XIT/CONTS/localization';
 
 const partnerViolated = computed(() =>
   partnerCurrentConditions.value!.filter(
@@ -42,20 +44,26 @@ const columnCount = computed(() => (showFulfill.value ? 4 : 3));
 </script>
 
 <template>
-  <LoadingSpinner v-if="!contractsStore.fetched" />
+  <LoadingSpinner v-if="!contractsStore.fetched" :title="t('common.loading', 'Loading…')" />
   <table v-else>
     <thead>
       <tr>
-        <th>Contract</th>
-        <th>Deadline</th>
-        <th>Condition</th>
+        <th>{{ t('contracts.contract', 'Contract') }}</th>
+        <th>{{
+          contractText('contracts.deadline', 'Deadline', () => L.Contract.table.deadline())
+        }}</th>
+        <th>{{
+          contractText('contracts.condition', 'Condition', () => L.Contract.table.condition())
+        }}</th>
         <th v-if="showFulfill"></th>
       </tr>
     </thead>
     <template v-if="partnerViolated.length > 0">
       <thead>
         <tr>
-          <th :colspan="columnCount">Violated Conditions (Partner)</th>
+          <th :colspan="columnCount">{{
+            t('contracts.partnerViolated', 'Violated Conditions (Partner)')
+          }}</th>
         </tr>
       </thead>
       <tbody>
@@ -71,7 +79,9 @@ const columnCount = computed(() => (showFulfill.value ? 4 : 3));
     <template v-if="currentViolated.length > 0">
       <thead>
         <tr>
-          <th :colspan="columnCount">Violated Conditions (Self)</th>
+          <th :colspan="columnCount">{{
+            t('contracts.selfViolated', 'Violated Conditions (Self)')
+          }}</th>
         </tr>
       </thead>
       <tbody>
@@ -86,12 +96,12 @@ const columnCount = computed(() => (showFulfill.value ? 4 : 3));
     </template>
     <thead>
       <tr>
-        <th :colspan="columnCount">Current Conditions</th>
+        <th :colspan="columnCount">{{ t('contracts.current', 'Current Conditions') }}</th>
       </tr>
     </thead>
     <tbody>
       <tr v-if="isEmpty(currentNonViolated)">
-        <td :colspan="columnCount">No pending conditions</td>
+        <td :colspan="columnCount">{{ t('contracts.noConditions', 'No pending conditions') }}</td>
       </tr>
       <template v-else>
         <ConditionRow
@@ -105,12 +115,12 @@ const columnCount = computed(() => (showFulfill.value ? 4 : 3));
     </tbody>
     <thead>
       <tr>
-        <th :colspan="columnCount">Non-Current Conditions</th>
+        <th :colspan="columnCount">{{ t('contracts.nonCurrent', 'Non-Current Conditions') }}</th>
       </tr>
     </thead>
     <tbody>
       <tr v-if="isEmpty(nonCurrent)">
-        <td :colspan="columnCount">No pending conditions</td>
+        <td :colspan="columnCount">{{ t('contracts.noConditions', 'No pending conditions') }}</td>
       </tr>
       <template v-else>
         <ConditionRow

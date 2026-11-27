@@ -3,10 +3,13 @@ const changed = reactive({});
 </script>
 
 <script setup lang="ts">
+import { settingsText as s } from '@src/infrastructure/i18n/settings-text';
 import SectionHeader from '@src/components/SectionHeader.vue';
 import Active from '@src/components/forms/Active.vue';
 import TextInput from '@src/components/forms/TextInput.vue';
 import { computed, ref } from 'vue';
+import { t } from '@src/infrastructure/i18n';
+import { featureName, featureDescription, filterFeatures } from './feature-text';
 import { isEmpty } from 'ts-extras';
 import PrunButton from '@src/components/PrunButton.vue';
 import { userData } from '@src/store/user-data';
@@ -43,24 +46,8 @@ const sorted = available.sort((a, b) => {
   return a.id.localeCompare(b.id);
 });
 
-const searchIndex = new Map<string, string>();
-for (const feature of sorted) {
-  searchIndex.set(feature.id, `${feature.id} ${feature.description}`.toLowerCase());
-}
-
 const searchQuery = ref('');
-
-const filtered = computed(() => {
-  const keywords = searchQuery.value
-    .toLowerCase()
-    .replaceAll(/\W/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean);
-  if (keywords.length === 0) {
-    return sorted;
-  }
-  return sorted.filter(feature => keywords.some(x => searchIndex.get(feature.id)!.includes(x)));
-});
+const filtered = computed(() => filterFeatures(sorted, searchQuery.value));
 
 function toggleFeature(id: string) {
   if (changed[id]) {
@@ -100,26 +87,34 @@ async function onChangeModeClick() {
 <template>
   <div>
     <form :class="$style.form">
-      <Commands label="Change feature set">
+      <Commands :label="s('Change feature set')">
         <PrunButton primary @click="onChangeModeClick">
-          SWITCH TO {{ isFullMode ? 'BASIC' : 'FULL' }}
+          {{
+            t('settings.switchMode', 'SWITCH TO {mode}', { mode: isFullMode ? 'BASIC' : 'FULL' })
+          }}
         </PrunButton>
       </Commands>
-      <Active :class="$style.warningRoot" label="Search">
+      <Active :class="$style.warningRoot" :label="s('Search')">
         <TextInput v-model="searchQuery" />
         <PrunButton
           v-if="!isEmpty(Object.keys(changed))"
           primary
           :class="$style.warning"
           @click="onReloadClick">
-          RESTART THE GAME TO APPLY CHANGES
+          {{ s('RESTART THE GAME TO APPLY CHANGES') }}
         </PrunButton>
       </Active>
     </form>
     <SectionHeader>
-      Features: {{ sorted.length }}
-      <span v-if="disabledCount > 0">({{ disabledCount }} off) </span>
-      <span v-if="!isFullMode">(+{{ advanced.length }} more available in full mode)</span>
+      {{ s('Features:') }} {{ sorted.length }}
+      <span v-if="disabledCount > 0"
+        >{{ t('settings.disabledCount', '({count} off)', { count: String(disabledCount) }) }}
+      </span>
+      <span v-if="!isFullMode">{{
+        t('settings.moreFull', '(+{count} more available in full mode)', {
+          count: String(advanced.length),
+        })
+      }}</span>
     </SectionHeader>
     <table>
       <tbody>
@@ -127,23 +122,29 @@ async function onChangeModeClick() {
           <td :class="$style.row" @click="toggleFeature(feature.id)">
             <div :class="[C.RadioItem.indicator, $style.indicator, toggleClass(feature.id)]" />
             <div>
-              <div :class="$style.id">{{ feature.id }}</div>
-              <div :class="$style.description">{{ feature.description }}</div>
+              <div :class="$style.id">
+                {{ featureName(feature) }}
+                <span v-if="featureName(feature) !== feature.id">({{ feature.id }})</span>
+              </div>
+              <div :class="$style.description">{{ featureDescription(feature) }}</div>
             </div>
           </td>
         </tr>
       </tbody>
     </table>
     <template v-if="!isFullMode && advanced.length > 0">
-      <SectionHeader>Full Mode Features</SectionHeader>
+      <SectionHeader>{{ s('Full Mode Features') }}</SectionHeader>
       <table>
         <tbody>
           <tr v-for="feature in advanced" :key="feature.id">
             <td :class="[$style.row, $style.rowFull]">
               <div :class="[C.RadioItem.indicator, C.RadioItem.disabled, $style.indicator]" />
               <div>
-                <div :class="$style.id">{{ feature.id }}</div>
-                <div :class="$style.description">{{ feature.description }}</div>
+                <div :class="$style.id">
+                  {{ featureName(feature) }}
+                  <span v-if="featureName(feature) !== feature.id">({{ feature.id }})</span>
+                </div>
+                <div :class="$style.description">{{ featureDescription(feature) }}</div>
               </div>
             </td>
           </tr>

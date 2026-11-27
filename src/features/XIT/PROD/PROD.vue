@@ -10,6 +10,8 @@ import { findWithQuery } from '@src/utils/find-with-query';
 import { convertToPlanetNaturalId } from '@src/core/planet-natural-id';
 import { matchesProductionFilter } from './utils';
 import FakeRow from './FakeRow.vue';
+import { t } from '@src/infrastructure/i18n';
+import { productionHeaderText } from '@src/infrastructure/i18n/production-headers';
 
 const parameters = useXitParameters();
 
@@ -66,11 +68,15 @@ function onExpandAllClick() {
 
 <template>
   <FilterRow>
-    <RadioItem v-model="headers" horizontal>Headers</RadioItem>
-    <RadioItem v-model="displayProduction" horizontal>Production</RadioItem>
-    <RadioItem v-model="inactive" horizontal>Inactive</RadioItem>
-    <RadioItem v-model="queue" horizontal>Queue</RadioItem>
-    <RadioItem v-model="notQueued" horizontal>Not Queued</RadioItem>
+    <RadioItem v-model="headers" horizontal>{{ t('production.headers', 'Headers') }}</RadioItem>
+    <RadioItem v-model="displayProduction" horizontal>{{
+      t('production.production', 'Production')
+    }}</RadioItem>
+    <RadioItem v-model="inactive" horizontal>{{ t('production.inactive', 'Inactive') }}</RadioItem>
+    <RadioItem v-model="queue" horizontal>{{ t('production.queue', 'Queue') }}</RadioItem>
+    <RadioItem v-model="notQueued" horizontal>{{
+      t('production.notQueued', 'Not Queued')
+    }}</RadioItem>
   </FilterRow>
   <table>
     <thead>
@@ -79,10 +85,10 @@ function onExpandAllClick() {
           {{ anyExpanded ? '-' : '+' }}
         </th>
         <th v-else />
-        <th>Planet</th>
-        <th>Efficiency</th>
-        <th>Slots</th>
-        <th>CMD</th>
+        <th>{{ productionHeaderText('planet') }}</th>
+        <th>{{ productionHeaderText('efficiency') }}</th>
+        <th>{{ productionHeaderText('slots') }}</th>
+        <th>{{ t('production.commands', 'CMD') }}</th>
       </tr>
     </thead>
     <FakeRow />

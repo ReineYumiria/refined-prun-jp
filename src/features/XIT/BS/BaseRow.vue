@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { t } from '@src/infrastructure/i18n';
+import { baseBuildingsText, baseAlarmText } from '@src/infrastructure/i18n/base-text';
 import PrunLink from '@src/components/PrunLink.vue';
 import PrunButton from '@src/components/PrunButton.vue';
 import InvBar from '@src/components/InvBar.vue';
@@ -175,10 +177,18 @@ const warehouseStore = computed(() =>
     <td v-if="showCmds" :class="$style.cmdCell">
       <PrunButton dark inline>CMDS&nbsp;▶</PrunButton>
       <div :class="$style.expandedButtons">
-        <PrunButton dark inline @click="showBuffer(`BBL ${siteId}`)">BUILDINGS</PrunButton>
-        <PrunButton dark inline @click="showBuffer(`BBC ${naturalId}`)">CONSTRUCT</PrunButton>
-        <PrunButton dark inline @click="showBuffer(`WF ${siteId}`)">WORKFORCE</PrunButton>
-        <PrunButton dark inline @click="showBuffer(`EXP ${siteId}`)">EXPERTS</PrunButton>
+        <PrunButton dark inline @click="showBuffer(`BBL ${siteId}`)">{{
+          baseBuildingsText('BUILDINGS')
+        }}</PrunButton>
+        <PrunButton dark inline @click="showBuffer(`BBC ${naturalId}`)">{{
+          t('bases.construct', 'CONSTRUCT')
+        }}</PrunButton>
+        <PrunButton dark inline @click="showBuffer(`WF ${siteId}`)">{{
+          t('bases.workforce', 'WORKFORCE')
+        }}</PrunButton>
+        <PrunButton dark inline @click="showBuffer(`EXP ${siteId}`)">{{
+          t('bases.experts', 'EXPERTS')
+        }}</PrunButton>
         <PrunButton dark inline @click="showBuffer(`BRA ${naturalId}`)">BRA</PrunButton>
         <PrunButton dark inline @click="showBuffer('HQ')">HQ</PrunButton>
       </div>
@@ -186,7 +196,9 @@ const warehouseStore = computed(() =>
     <td v-if="showBurn" :class="$style.statusCell">
       <div :class="[$style.statusContent, burnBgClass]">
         <span :class="$style.statusNum" @click="onBurnDaysClick">{{ daysText ?? '-' }}</span>
-        <PrunButton dark inline @click="showBuffer(`XIT BURNACT ${naturalId}`)">RES</PrunButton>
+        <PrunButton dark inline @click="showBuffer(`XIT BURNACT ${naturalId}`)">{{
+          t('bases.resupply', 'RES')
+        }}</PrunButton>
       </div>
     </td>
     <td v-if="showProd" :class="$style.statusCell">
@@ -213,18 +225,18 @@ const warehouseStore = computed(() =>
           include-inbound-ships
           :on-click-cmd="`INV ${storeId.substring(0, 8)}`"
           :alarm-level="storageAlarm?.level"
-          :alarm-reason="barAlarmReason" />
+          :alarm-reason="baseAlarmText(barAlarmReason)" />
         <div
           v-if="storageAlarm?.level === 'yellow'"
           :class="[C.ProgressBar.progress, $style.fillWarningBox, C.Workforces.daysWarning]"
-          :data-tooltip="storageAlarm.reason"
+          :data-tooltip="baseAlarmText(storageAlarm.reason)"
           data-tooltip-position="top">
           <span :class="$style.statusNum">{{ fillDaysText }}</span>
         </div>
         <div
           v-if="pickupAlarm"
           :class="[C.ProgressBar.progress, $style.pickupBox, C.Workforces.daysSupplied]"
-          :data-tooltip="pickupAlarm.reason"
+          :data-tooltip="baseAlarmText(pickupAlarm.reason)"
           data-tooltip-position="top">
           <span :class="fa.solid">{{ '\uf135' }}</span>
         </div>
@@ -243,11 +255,11 @@ const warehouseStore = computed(() =>
         <thead>
           <tr>
             <th />
-            <th>Inv</th>
-            <th>Burn</th>
-            <th>Need</th>
-            <th>Days</th>
-            <th>CMD</th>
+            <th>{{ t('burn.inventory', 'Inv') }}</th>
+            <th>{{ t('burn.change', 'Burn') }}</th>
+            <th>{{ t('burn.need', 'Need') }}</th>
+            <th>{{ t('burn.days', 'Days') }}</th>
+            <th>{{ t('burn.commands', 'CMD') }}</th>
           </tr>
         </thead>
         <tbody>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText, actionOptions } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import SelectInput from '@src/components/forms/SelectInput.vue';
 import { serializeStorage, storageSort } from '@src/features/XIT/ACT/actions/utils';
@@ -35,12 +36,16 @@ defineExpose({ validate, save });
 </script>
 
 <template>
-  <Active label="Origin">
-    <SelectInput v-model="origin" :options="storages" />
+  <Active :label="actionText('Origin')">
+    <SelectInput v-model="origin" :options="actionOptions(storages)" />
   </Active>
   <Active
-    label="Buy Missing Fuel"
-    tooltip="Whether the fuel will be bought if there is not enough stock (CX warehouse only).">
-    <RadioItem v-model="buyMissingFuel">buy fuel</RadioItem>
+    :label="actionText('Buy Missing Fuel')"
+    :tooltip="
+      actionText(
+        'Whether the fuel will be bought if there is not enough stock (CX warehouse only).',
+      )
+    ">
+    <RadioItem v-model="buyMissingFuel">{{ actionText('buy fuel') }}</RadioItem>
   </Active>
 </template>

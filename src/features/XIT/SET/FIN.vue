@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { financialText as f } from '@src/features/XIT/FIN/financial-text';
+import { settingsText as s } from '@src/infrastructure/i18n/settings-text';
 import SectionHeader from '@src/components/SectionHeader.vue';
 import Tooltip from '@src/components/Tooltip.vue';
 import Commands from '@src/components/forms/Commands.vue';
@@ -24,7 +26,8 @@ const showBackupMerge = ref(false);
 function confirmDataPointDelete(ev: Event, index: number) {
   index = balanceHistory.value.length - index - 1;
   showConfirmationOverlay(ev, () => deleteBalanceHistoryDataPoint(index), {
-    message: `You are about to delete a historical data point. Do you want to continue?`,
+    message: f(`You are about to delete a historical data point. Do you want to continue?`),
+    confirmLabel: s('Confirm'),
   });
 }
 
@@ -39,7 +42,8 @@ function deleteBalanceHistoryDataPoint(index: number) {
 
 function confirmAllDataDelete(ev: Event) {
   showConfirmationOverlay(ev, clearBalanceHistory, {
-    message: `You are about to clear all historical financial data. Do you want to continue?`,
+    message: f(`You are about to clear all historical financial data. Do you want to continue?`),
+    confirmLabel: s('Confirm'),
   });
 }
 
@@ -65,44 +69,50 @@ function onIgnoredMaterialsSubmit() {
 </script>
 
 <template>
-  <SectionHeader>Equity Mode</SectionHeader>
+  <SectionHeader>{{ f('Equity Mode') }}</SectionHeader>
   <Active
-    label="Equity Mode"
-    tooltip="In this mode, equity includes the market value of all assets,
-     including ships, HQ upgrades, and ARC. Not recommended for beginners,
-     as starter ships have a disproportionate value compared to starting resources.
-     Note that even with this mode disabled, your financial data history is still
-     collected in full, so you can always switch to full equity mode later."
+    :label="f('Equity Mode')"
+    :tooltip="
+      f(
+        'In this mode, equity includes the market value of all assets, including ships, HQ upgrades, and ARC. Not recommended for beginners, as starter ships have a disproportionate value compared to starting resources. Note that even with this mode disabled, your financial data history is still collected in full, so you can always switch to full equity mode later.',
+      )
+    "
     tooltip-position="bottom">
-    <RadioItem v-model="userData.fullEquityMode">full equity</RadioItem>
+    <RadioItem v-model="userData.fullEquityMode">{{ f('full equity') }}</RadioItem>
   </Active>
-  <SectionHeader>Price Settings</SectionHeader>
+  <SectionHeader>{{ f('Price Settings') }}</SectionHeader>
   <Active
-    label="MM Materials"
-    tooltip="Comma-separated list of Market Maker materials.
-     The price of these materials will be equal to MM Bid price.">
+    :label="f('MM Materials')"
+    :tooltip="
+      f(
+        'Comma-separated list of Market Maker materials. The price of these materials will be equal to MM Bid price.',
+      )
+    ">
     <TextInput
       v-model="mmMaterials"
       @keyup.enter="onMMMaterialsSubmit"
       @focusout="onMMMaterialsSubmit" />
   </Active>
   <Active
-    label="Ignored Materials"
-    tooltip="Comma-separated list of ignored materials.
-     The price of these materials is considered to be zero.">
+    :label="f('Ignored Materials')"
+    :tooltip="
+      f(
+        'Comma-separated list of ignored materials. The price of these materials is considered to be zero.',
+      )
+    ">
     <TextInput
       v-model="ignoredMaterials"
       @keyup.enter="onIgnoredMaterialsSubmit"
       @focusout="onIgnoredMaterialsSubmit" />
   </Active>
-  <SectionHeader>Collected Data Points</SectionHeader>
+  <SectionHeader>{{ f('Collected Data Points') }}</SectionHeader>
   <form>
     <Commands>
       <PrunButton primary :disabled="!canCollectFinDataPoint()" @click="collectFinDataPoint">
-        Collect Data Point
+        {{ f('Collect Data Point') }}
       </PrunButton>
       <PrunButton primary @click="showBackupMerge = !showBackupMerge">
-        {{ showBackupMerge ? 'Hide Backup Merge' : 'Merge Financial Backups' }}
+        {{ showBackupMerge ? f('Hide Backup Merge') : f('Merge Financial Backups') }}
       </PrunButton>
     </Commands>
   </form>
@@ -112,9 +122,9 @@ function onIgnoredMaterialsSubmit() {
   <table>
     <thead>
       <tr>
-        <th>Date</th>
-        <th>Equity</th>
-        <th>Command</th>
+        <th>{{ f('Date') }}</th>
+        <th>{{ f('Equity') }}</th>
+        <th>{{ f('Command') }}</th>
       </tr>
     </thead>
     <tbody>
@@ -122,18 +132,20 @@ function onIgnoredMaterialsSubmit() {
         <td>{{ hhmm(balance.timestamp) }} {{ ddmmyyyy(balance.timestamp) }}</td>
         <td>{{ formatValue(calcEquity(balance)) }}</td>
         <td>
-          <PrunButton dark inline @click="confirmDataPointDelete($event, i)">delete</PrunButton>
+          <PrunButton dark inline @click="confirmDataPointDelete($event, i)">{{
+            f('delete')
+          }}</PrunButton>
         </td>
       </tr>
     </tbody>
   </table>
   <SectionHeader>
-    Danger Zone
-    <Tooltip :class="$style.tooltip" tooltip="Clear all historical financial data" />
+    {{ f('Danger Zone') }}
+    <Tooltip :class="$style.tooltip" :tooltip="f('Clear all historical financial data')" />
   </SectionHeader>
   <form>
     <Commands>
-      <PrunButton danger @click="confirmAllDataDelete">Clear Financial Data</PrunButton>
+      <PrunButton danger @click="confirmAllDataDelete">{{ f('Clear Financial Data') }}</PrunButton>
     </Commands>
   </form>
 </template>

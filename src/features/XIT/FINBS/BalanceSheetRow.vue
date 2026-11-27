@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { financialText as f } from '@src/features/XIT/FIN/financial-text';
 import { PartialBalanceSheet } from '@src/core/balance/balance-sheet';
 import { SectionData } from '@src/features/XIT/FINBS/balance-section';
 import { formatAmount, formatChange } from '@src/features/XIT/FINBS/utils';
@@ -54,14 +55,17 @@ function calculateChange(selector: (x: PartialBalanceSheet) => number | undefine
         <RowExpandButton v-for="i in indent" :key="i" :class="$style.hidden" />
       </template>
       <RowExpandButton v-model="expanded" :class="!row.children ? $style.hidden : null" />
-      <template v-if="row.less"> Less:</template>
-      {{ row.name }}
+      <template v-if="row.less"> {{ f('Less:') }}</template>
+      {{ f(row.name) }}
       <Tooltip
         v-if="row.excluded"
-        tooltip="This entry is not included in the Equity calculation.
-         To include it, turn on the full equity mode in XIT SET FIN."
+        :tooltip="
+          f(
+            'This entry is not included in the Equity calculation. To include it, turn on the full equity mode in XIT SET FIN.',
+          )
+        "
         :class="$style.tooltip" />
-      <Tooltip v-else-if="row.tooltip" :tooltip="row.tooltip" :class="$style.tooltip" />
+      <Tooltip v-else-if="row.tooltip" :tooltip="f(row.tooltip)" :class="$style.tooltip" />
     </td>
     <td>{{ formatRowAmount(current, row) }}</td>
     <td>{{ formatRowAmount(last, row) }}</td>

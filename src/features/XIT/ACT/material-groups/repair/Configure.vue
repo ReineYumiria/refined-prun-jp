@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import SelectInput from '@src/components/forms/SelectInput.vue';
 import NumberInput from '@src/components/forms/NumberInput.vue';
 import Active from '@src/components/forms/Active.vue';
@@ -40,19 +41,19 @@ if (data.advanceDays === configurableValue && config.advanceDays === undefined) 
 
 <template>
   <form>
-    <Active v-if="data.planet === configurableValue" label="Planet">
+    <Active v-if="data.planet === configurableValue" :label="actionText('Planet')">
       <SelectInput v-model="config.planet" :options="planets" />
     </Active>
     <Active
       v-if="data.days === configurableValue"
-      label="Day Threshold"
-      tooltip="All buildings older than this threshold will be repaired.">
+      :label="actionText('Day Threshold')"
+      :tooltip="actionText('All buildings older than this threshold will be repaired.')">
       <NumberInput v-model="config.days" float />
     </Active>
     <Active
       v-if="data.advanceDays === configurableValue"
-      label="Time Offset"
-      tooltip="The number of days in the future this repair will be conducted.">
+      :label="actionText('Time Offset')"
+      :tooltip="actionText('The number of days in the future this repair will be conducted.')">
       <NumberInput v-model="config.advanceDays" float />
     </Active>
   </form>

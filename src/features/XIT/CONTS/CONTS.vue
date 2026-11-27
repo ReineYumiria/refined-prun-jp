@@ -4,6 +4,7 @@ import { contractsStore } from '@src/infrastructure/prun-api/data/contracts';
 import ContractRow from '@src/features/XIT/CONTS/ContractRow.vue';
 import { isEmpty } from 'ts-extras';
 import { canAcceptContract } from '@src/features/XIT/CONTS/utils';
+import { t } from '@src/infrastructure/i18n';
 
 const filtered = computed(() =>
   contractsStore.all.value!.filter(shouldShowContract).sort(compareContracts),
@@ -35,19 +36,19 @@ function compareContracts(a: PrunApi.Contract, b: PrunApi.Contract) {
 </script>
 
 <template>
-  <LoadingSpinner v-if="!contractsStore.fetched" />
+  <LoadingSpinner v-if="!contractsStore.fetched" :title="t('common.loading', 'Loading…')" />
   <table v-else>
     <thead>
       <tr>
-        <th>Contract</th>
-        <th>Item</th>
-        <th>Partner</th>
-        <th>Self</th>
+        <th>{{ t('contracts.contract', 'Contract') }}</th>
+        <th>{{ t('contracts.item', 'Item') }}</th>
+        <th>{{ t('contracts.listPartner', 'Partner') }}</th>
+        <th>{{ t('contracts.listSelf', 'Self') }}</th>
       </tr>
     </thead>
     <tbody>
       <tr v-if="isEmpty(filtered)">
-        <td colspan="4">No active contracts</td>
+        <td colspan="4">{{ t('contracts.empty', 'No active contracts') }}</td>
       </tr>
       <template v-else>
         <ContractRow v-for="contract in filtered" :key="contract.id" :contract="contract" />

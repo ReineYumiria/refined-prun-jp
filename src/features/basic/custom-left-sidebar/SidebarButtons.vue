@@ -6,6 +6,7 @@ import { contractsStore } from '@src/infrastructure/prun-api/data/contracts';
 import { vDraggable } from 'vue-draggable-plus';
 import { objectId } from '@src/utils/object-id';
 import { prunStyleUpdated } from '@src/infrastructure/prun-ui/prun-css';
+import { getSidebarTooltip } from './sidebar-tooltips';
 
 const { comPulse } = defineProps<{ comPulse?: boolean }>();
 
@@ -40,7 +41,9 @@ function indicatorClass(command: string) {
     <div
       v-for="button in userData.settings.sidebar"
       :key="objectId(button)"
-      :class="C.Frame.toggle"
+      :class="[C.Frame.toggle, $style.toggle]"
+      :data-tooltip="getSidebarTooltip(button[1])"
+      data-tooltip-position="right"
       @click="() => showBuffer(button[1])">
       <span :class="[C.Frame.toggleLabel, C.fonts.fontRegular, C.type.typeRegular]">
         {{ button[0] }}
@@ -49,3 +52,10 @@ function indicatorClass(command: string) {
     </div>
   </div>
 </template>
+
+<style module>
+.toggle[data-tooltip] {
+  display: flex;
+  padding: 0;
+}
+</style>

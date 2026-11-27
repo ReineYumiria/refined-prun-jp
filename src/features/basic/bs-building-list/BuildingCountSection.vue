@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { baseBuildingsText } from '@src/infrastructure/i18n/base-text';
 import { sitesStore } from '@src/infrastructure/prun-api/data/sites';
 import BuildingIcon from '@src/components/BuildingIcon.vue';
 
@@ -18,7 +19,7 @@ const buildings = computed(() => {
 </script>
 
 <template>
-  <h2 :class="[C.Site.header, C.ui.header2, C.fonts.fontRegular]">Buildings</h2>
+  <h2 :class="[C.Site.header, C.ui.header2, C.fonts.fontRegular]">{{ baseBuildingsText() }}</h2>
   <div :class="$style.list">
     <BuildingIcon
       v-for="building in buildings"

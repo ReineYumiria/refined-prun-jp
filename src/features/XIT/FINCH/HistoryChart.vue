@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { financialText as f } from '@src/features/XIT/FIN/financial-text';
 import LineChart from '@src/features/XIT/FINCH/LineChart.vue';
 import { percent0 } from '@src/utils/format';
 import { balanceHistory } from '@src/store/user-data-balance';
@@ -34,12 +35,12 @@ const selectedChartDef = computed(
 const yLabel = computed(() => {
   let label = selectedChartDef.value?.label;
   if (!label) {
-    return 'Value';
+    return f('Value');
   }
   while (label.startsWith('-') || label.startsWith(' ')) {
     label = label.slice(1);
   }
-  return label;
+  return f(label);
 });
 const unit = computed(() => selectedChartDef.value?.unit ?? 'currency');
 
@@ -77,17 +78,19 @@ function onChartClick() {
     showBuffer(`XIT FINCH ${selectedChart.value}`);
   }
 }
+
+const chartOptions = computed(() => charts.value.map(x => ({ ...x, label: f(x.label) })));
 </script>
 
 <template>
   <form>
-    <Passive v-if="chartDef" label="Chart">
+    <Passive v-if="chartDef" :label="f('Chart')">
       <span>{{ yLabel }}</span>
     </Passive>
-    <Active v-else label="Chart">
-      <SelectInput v-model="selectedChart" :options="charts" />
+    <Active v-else :label="f('Chart')">
+      <SelectInput v-model="selectedChart" :options="chartOptions" />
     </Active>
-    <Active :label="`Smoothing: ${percent0(averageFactor)}`">
+    <Active :label="f('Smoothing: {value}', { value: percent0(averageFactor) })">
       <RangeInput v-model="averageFactorText" :class="$style.wide" :min="0" :max="1" :step="0.01" />
     </Active>
   </form>

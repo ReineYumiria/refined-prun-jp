@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import Passive from '@src/components/forms/Passive.vue';
 import SelectInput from '@src/components/forms/SelectInput.vue';
@@ -108,16 +109,16 @@ function getOptions(storages: PrunApi.Store[]) {
 
 <template>
   <form>
-    <Active v-if="data.origin === configurableValue" label="From">
+    <Active v-if="data.origin === configurableValue" :label="actionText('From')">
       <SelectInput v-model="config.origin" :options="originOptions" />
     </Active>
-    <Passive v-else label="From">
+    <Passive v-else :label="actionText('From')">
       <span>{{ data.origin }}</span>
     </Passive>
-    <Active v-if="data.dest === configurableValue" label="To">
+    <Active v-if="data.dest === configurableValue" :label="actionText('To')">
       <SelectInput v-model="config.destination" :options="destinationOptions" />
     </Active>
-    <Passive v-else label="To">
+    <Passive v-else :label="actionText('To')">
       <span>{{ data.dest }}</span>
     </Passive>
   </form>

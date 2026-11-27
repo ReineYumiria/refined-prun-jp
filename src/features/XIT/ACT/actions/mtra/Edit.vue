@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText, actionOptions } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import SelectInput from '@src/components/forms/SelectInput.vue';
 import { storagesStore } from '@src/infrastructure/prun-api/data/storage';
@@ -38,13 +39,13 @@ defineExpose({ validate, save });
 </script>
 
 <template>
-  <Active label="Material Group">
+  <Active :label="actionText('Material Group')">
     <SelectInput v-model="materialGroup" :options="materialGroups" />
   </Active>
-  <Active label="Origin">
-    <SelectInput v-model="origin" :options="storages" />
+  <Active :label="actionText('Origin')">
+    <SelectInput v-model="origin" :options="actionOptions(storages)" />
   </Active>
-  <Active label="Destination">
-    <SelectInput v-model="destination" :options="storages" />
+  <Active :label="actionText('Destination')">
+    <SelectInput v-model="destination" :options="actionOptions(storages)" />
   </Active>
 </template>

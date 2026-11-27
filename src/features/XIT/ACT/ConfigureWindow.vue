@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@src/infrastructure/i18n';
 import { ActionPackageConfig } from '@src/features/XIT/ACT/shared-types';
 import { configurableValue } from '@src/features/XIT/ACT/shared-types';
 import { deserializeStorage } from '@src/features/XIT/ACT/actions/utils';
@@ -12,6 +13,7 @@ const { pkg, config } = defineProps<{
 
 interface Block {
   name: string;
+  heading: string;
   component: Component;
   data: unknown;
   config: unknown;
@@ -43,6 +45,7 @@ const blocks = computed(() => {
     }
     blocks.push({
       name: `[${name}]: ${info.type} Material Group`,
+      heading: t('act.groupHeading', '[{name}]: {type} Material Group', { name, type: info.type }),
       component: info.configureComponent,
       data: group,
       config: groupConfig,
@@ -61,6 +64,7 @@ const blocks = computed(() => {
     }
     blocks.push({
       name: `[${name}]: ${info.type} Action`,
+      heading: t('act.actionHeading', '[{name}]: {type} Action', { name, type: info.type }),
       component: info.configureComponent,
       data: action,
       config: actionConfig,
@@ -73,7 +77,7 @@ const blocks = computed(() => {
 <template>
   <div :class="$style.config">
     <template v-for="block in blocks" :key="block.name">
-      <SectionHeader :class="$style.sectionHeader">{{ block.name }}</SectionHeader>
+      <SectionHeader :class="$style.sectionHeader">{{ block.heading }}</SectionHeader>
       <component
         :is="block.component"
         :data="block.data"

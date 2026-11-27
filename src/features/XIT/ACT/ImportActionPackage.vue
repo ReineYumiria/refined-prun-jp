@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText, actionOptions } from '@src/features/XIT/ACT/action-text';
 import PrunButton from '@src/components/PrunButton.vue';
 import SectionHeader from '@src/components/SectionHeader.vue';
 import Active from '@src/components/forms/Active.vue';
@@ -66,17 +67,21 @@ function validateJson(json: any) {
 
 <template>
   <div :class="C.DraftConditionEditor.form">
-    <SectionHeader>Import Action Package</SectionHeader>
+    <SectionHeader>{{ actionText('Import Action Package') }}</SectionHeader>
     <form>
-      <Active label="Type">
-        <SelectInput v-model="type" :options="typeOptions" />
+      <Active :label="actionText('Type')">
+        <SelectInput v-model="type" :options="actionOptions(typeOptions, true)" />
       </Active>
       <Active v-if="type === 'TEXT'" label="JSON" :error="error">
         <TextInput v-model="text" focus-on-mount />
       </Active>
       <Commands>
-        <PrunButton v-if="type === 'FILE'" primary @click="onUploadClick">UPLOAD</PrunButton>
-        <PrunButton v-if="type === 'TEXT'" primary @click="onImportClick">IMPORT</PrunButton>
+        <PrunButton v-if="type === 'FILE'" primary @click="onUploadClick">{{
+          actionText('UPLOAD')
+        }}</PrunButton>
+        <PrunButton v-if="type === 'TEXT'" primary @click="onImportClick">{{
+          actionText('IMPORT')
+        }}</PrunButton>
       </Commands>
     </form>
   </div>

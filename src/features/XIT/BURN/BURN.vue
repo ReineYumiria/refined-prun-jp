@@ -24,6 +24,7 @@ import InlineFlex from '@src/components/InlineFlex.vue';
 import { findWithQuery } from '@src/utils/find-with-query';
 import { convertToPlanetNaturalId } from '@src/core/planet-natural-id';
 import { userData } from '@src/store/user-data';
+import { t } from '@src/infrastructure/i18n';
 
 const parameters = useXitParameters();
 
@@ -266,34 +267,50 @@ function copyBurnTable() {
 </script>
 
 <template>
-  <LoadingSpinner v-if="planetBurn === undefined" />
+  <LoadingSpinner v-if="planetBurn === undefined" :title="t('common.loading', 'Loading…')" />
   <template v-else>
+    <p v-if="planetBurn.length === 0">{{ t('burn.empty', 'No matching bases.') }}</p>
     <FilterRow>
-      <RadioItem v-model="red" horizontal>RED</RadioItem>
-      <RadioItem v-model="yellow" horizontal>YELLOW</RadioItem>
-      <RadioItem v-model="green" horizontal>GREEN</RadioItem>
-      <RadioItem v-model="inf" horizontal>INF</RadioItem>
+      <RadioItem v-model="red" horizontal>{{ t('burn.red', 'RED') }}</RadioItem>
+      <RadioItem v-model="yellow" horizontal>{{ t('burn.yellow', 'YELLOW') }}</RadioItem>
+      <RadioItem v-model="green" horizontal>{{ t('burn.green', 'GREEN') }}</RadioItem>
+      <RadioItem v-model="inf" horizontal>{{ t('burn.infinite', 'INF') }}</RadioItem>
       <div :class="$style.separator" />
       <RadioItem
         v-model="prod"
         horizontal
         :class="$style.radioItemWithTooltip"
-        data-tooltip="Toggle materials with production consumption. When off, hides materials only used in production."
+        :data-tooltip="
+          t(
+            'burn.productionTooltip',
+            'Toggle materials with production consumption. When off, hides materials only used in production.',
+          )
+        "
         data-tooltip-position="bottom">
-        PROD
+        {{ t('burn.production', 'PROD') }}
       </RadioItem>
       <RadioItem
         v-model="wf"
         horizontal
         :class="$style.radioItemWithTooltip"
-        data-tooltip="Toggle materials with workforce consumption. When off, hides materials only consumed by workforce."
+        :data-tooltip="
+          t(
+            'burn.workforceTooltip',
+            'Toggle materials with workforce consumption. When off, hides materials only consumed by workforce.',
+          )
+        "
         data-tooltip-position="bottom">
-        WF
+        {{ t('burn.workforce', 'WF') }}
       </RadioItem>
       <div :class="$style.separator" />
-      <RadioItem v-model="io" horizontal>I/O</RadioItem>
+      <RadioItem v-model="io" horizontal>{{ t('burn.inputOutput', 'I/O') }}</RadioItem>
       <div :class="$style.spacer" />
-      <CopyButton :copy-fn="copyBurnTable" data-tooltip-position="bottom" />
+      <CopyButton
+        :copy-fn="copyBurnTable"
+        :copied-tooltip="t('common.copied', 'Copied!')"
+        data-tooltip-position="bottom">
+        {{ t('common.copy', 'COPY') }}
+      </CopyButton>
     </FilterRow>
     <table>
       <thead>
@@ -304,34 +321,45 @@ function copyBurnTable() {
           <th v-else />
           <th>
             <InlineFlex>
-              Inv
+              {{ t('burn.inventory', 'Inv') }}
               <Tooltip
                 position="right"
-                tooltip="Stock at the base plus cargo on inbound ships when enabled. Fractional amount
-                 represents the leftover materials since the last workforce consumption event." />
+                :tooltip="
+                  t(
+                    'burn.inventoryTooltip',
+                    'Stock at the base plus cargo on inbound ships when enabled. Fractional amount represents the leftover materials since the last workforce consumption event.',
+                  )
+                " />
             </InlineFlex>
           </th>
           <template v-if="io">
-            <th>In</th>
-            <th>Out</th>
-            <th>Net</th>
+            <th>{{ t('burn.input', 'In') }}</th>
+            <th>{{ t('burn.output', 'Out') }}</th>
+            <th>{{ t('burn.net', 'Net') }}</th>
           </template>
           <th v-else>
             <InlineFlex>
-              Burn
-              <Tooltip position="bottom" tooltip="How much of a material is consumed per day." />
+              {{ t('burn.change', 'Burn') }}
+              <Tooltip
+                position="bottom"
+                :tooltip="t('burn.changeTooltip', 'How much of a material is consumed per day.')" />
             </InlineFlex>
           </th>
           <th>
             <InlineFlex>
-              Need
+              {{ t('burn.need', 'Need') }}
               <Tooltip
                 position="bottom"
-                tooltip="How much of a material needs to be delivered to be fully supplied." />
+                :tooltip="
+                  t(
+                    'burn.needTooltip',
+                    'How much of a material needs to be delivered to be fully supplied.',
+                  )
+                " />
             </InlineFlex>
           </th>
-          <th>Days</th>
-          <th>CMD</th>
+          <th>{{ t('burn.days', 'Days') }}</th>
+          <th>{{ t('burn.commands', 'CMD') }}</th>
         </tr>
       </thead>
       <tbody :class="$style.fakeRow">

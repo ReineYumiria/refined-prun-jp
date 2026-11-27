@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import PrunButton from '@src/components/PrunButton.vue';
 import SectionHeader from '@src/components/SectionHeader.vue';
 import Active from '@src/components/forms/Active.vue';
@@ -26,13 +27,13 @@ function onCreateClick() {
 
 <template>
   <div :class="C.DraftConditionEditor.form">
-    <SectionHeader>Create Action Package</SectionHeader>
+    <SectionHeader>{{ actionText('Create Action Package') }}</SectionHeader>
     <form>
-      <Active label="Name" :error="nameError">
+      <Active :label="actionText('Name')" :error="nameError">
         <TextInput v-model="name" />
       </Active>
       <Commands>
-        <PrunButton primary @click="onCreateClick">CREATE</PrunButton>
+        <PrunButton primary @click="onCreateClick">{{ actionText('CREATE') }}</PrunButton>
       </Commands>
     </form>
   </div>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { t } from '@src/infrastructure/i18n';
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import Header from '@src/components/Header.vue';
 import SectionHeader from '@src/components/SectionHeader.vue';
 import Commands from '@src/components/forms/Commands.vue';
@@ -39,8 +41,10 @@ function onEditMaterialGroupClick(e: Event, group: UserData.MaterialGroupData) {
 
 function onDeleteMaterialGroupClick(e: Event, group: UserData.MaterialGroupData) {
   showConfirmationOverlay(e, () => removeArrayElement(pkg.groups, group), {
-    message: `Are you sure you want to delete the material group "${group.name ?? '--'}"?`,
-    confirmLabel: 'DELETE',
+    message: t('act.deleteGroup', 'Are you sure you want to delete the material group "{name}"?', {
+      name: group.name ?? '--',
+    }),
+    confirmLabel: actionText('DELETE'),
   });
 }
 
@@ -63,8 +67,10 @@ function onEditActionClick(e: Event, action: UserData.ActionData) {
 
 function onDeleteActionClick(e: Event, action: UserData.ActionData) {
   showConfirmationOverlay(e, () => removeArrayElement(pkg.actions, action), {
-    message: `Are you sure you want to delete the action "${action.name ?? '--'}"?`,
-    confirmLabel: 'DELETE',
+    message: t('act.deleteAction', 'Are you sure you want to delete the action "{name}"?', {
+      name: action.name ?? '--',
+    }),
+    confirmLabel: actionText('DELETE'),
   });
 }
 
@@ -81,7 +87,9 @@ function getActionDescription(action: UserData.ActionData) {
 function validatePackageName(name: string) {
   return isValidPackageName(name)
     ? true
-    : 'Invalid action package name. Use only letters, numbers, spaces, periods, and hyphens.';
+    : actionText(
+        'Invalid action package name. Use only letters, numbers, spaces, periods, and hyphens.',
+      );
 }
 
 function onRenameClick(ev: Event) {
@@ -107,20 +115,20 @@ function onExportClick() {
     editable
     :validate="validatePackageName"
     :class="$style.header" />
-  <SectionHeader>Material Groups</SectionHeader>
+  <SectionHeader>{{ actionText('Material Groups') }}</SectionHeader>
   <table>
     <thead>
       <tr>
         <GripHeaderCell />
-        <th>Type</th>
-        <th>Name</th>
-        <th>Content</th>
+        <th>{{ actionText('Type') }}</th>
+        <th>{{ actionText('Name') }}</th>
+        <th>{{ actionText('Content') }}</th>
         <th />
       </tr>
     </thead>
     <tbody v-if="pkg.groups.length === 0">
       <tr>
-        <td colspan="4" :class="$style.emptyRow">No groups yet.</td>
+        <td colspan="4" :class="$style.emptyRow">{{ actionText('No groups yet.') }}</td>
       </tr>
     </tbody>
     <tbody v-else v-draggable="[pkg.groups, grip.draggable]">
@@ -131,10 +139,10 @@ function onExportClick() {
         <td>{{ getMaterialGroupDescription(group) }}</td>
         <td>
           <PrunButton dark inline @click="onEditMaterialGroupClick($event, group)">
-            edit
+            {{ actionText('edit') }}
           </PrunButton>
           <PrunButton dark inline @click="onDeleteMaterialGroupClick($event, group)">
-            delete
+            {{ actionText('delete') }}
           </PrunButton>
         </td>
       </tr>
@@ -142,23 +150,23 @@ function onExportClick() {
   </table>
   <form :class="$style.sectionCommands">
     <Commands>
-      <PrunButton primary @click="onAddMaterialGroupClick">ADD</PrunButton>
+      <PrunButton primary @click="onAddMaterialGroupClick">{{ actionText('ADD') }}</PrunButton>
     </Commands>
   </form>
-  <SectionHeader>Actions</SectionHeader>
+  <SectionHeader>{{ actionText('Actions') }}</SectionHeader>
   <table>
     <thead>
       <tr>
         <GripHeaderCell />
-        <th>Type</th>
-        <th>Name</th>
-        <th>Content</th>
+        <th>{{ actionText('Type') }}</th>
+        <th>{{ actionText('Name') }}</th>
+        <th>{{ actionText('Content') }}</th>
         <th />
       </tr>
     </thead>
     <tbody v-if="pkg.actions.length === 0">
       <tr>
-        <td colspan="4" :class="$style.emptyRow">No actions yet.</td>
+        <td colspan="4" :class="$style.emptyRow">{{ actionText('No actions yet.') }}</td>
       </tr>
     </tbody>
     <tbody v-else v-draggable="[pkg.actions, grip.draggable]">
@@ -168,27 +176,31 @@ function onExportClick() {
         <td>{{ action.name || '--' }}</td>
         <td>{{ getActionDescription(action) }}</td>
         <td>
-          <PrunButton dark inline @click="onEditActionClick($event, action)">edit</PrunButton>
-          <PrunButton dark inline @click="onDeleteActionClick($event, action)">delete</PrunButton>
+          <PrunButton dark inline @click="onEditActionClick($event, action)">{{
+            actionText('edit')
+          }}</PrunButton>
+          <PrunButton dark inline @click="onDeleteActionClick($event, action)">{{
+            actionText('delete')
+          }}</PrunButton>
         </td>
       </tr>
     </tbody>
   </table>
   <form :class="$style.sectionCommands">
     <Commands>
-      <PrunButton primary @click="onAddActionClick">ADD</PrunButton>
+      <PrunButton primary @click="onAddActionClick">{{ actionText('ADD') }}</PrunButton>
     </Commands>
   </form>
-  <SectionHeader>Commands</SectionHeader>
+  <SectionHeader>{{ actionText('Commands') }}</SectionHeader>
   <form>
-    <Commands label="Rename">
-      <PrunButton primary @click="onRenameClick">RENAME</PrunButton>
+    <Commands :label="actionText('Rename')">
+      <PrunButton primary @click="onRenameClick">{{ actionText('RENAME') }}</PrunButton>
     </Commands>
-    <Commands label="Execute">
-      <PrunButton primary @click="onExecuteClick">EXECUTE</PrunButton>
+    <Commands :label="actionText('Execute')">
+      <PrunButton primary @click="onExecuteClick">{{ actionText('EXECUTE') }}</PrunButton>
     </Commands>
-    <Commands label="Export">
-      <PrunButton primary @click="onExportClick">EXPORT</PrunButton>
+    <Commands :label="actionText('Export')">
+      <PrunButton primary @click="onExportClick">{{ actionText('EXPORT') }}</PrunButton>
     </Commands>
   </form>
 </template>

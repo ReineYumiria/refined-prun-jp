@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { t } from '@src/infrastructure/i18n';
 import LoadingSpinner from '@src/components/LoadingSpinner.vue';
 import NumberInput from '@src/components/forms/NumberInput.vue';
 import SelectInput from '@src/components/forms/SelectInput.vue';
@@ -12,6 +13,7 @@ import {
 import { userData } from '@src/store/user-data';
 import { comparePlanets } from '@src/util';
 import { shipSizes } from '@src/core/ship-sizes';
+import { productionHeaderText } from '@src/infrastructure/i18n/production-headers';
 
 interface Row {
   siteId: string;
@@ -126,46 +128,75 @@ function setRepairField(
 
 <template>
   <LoadingSpinner v-if="rows === undefined" />
-  <div v-else-if="rows.length === 0" :class="$style.empty">No bases yet</div>
+  <div v-else-if="rows.length === 0" :class="$style.empty">
+    {{ t('planets.empty', 'No bases yet') }}
+  </div>
   <template v-else>
     <div :class="$style.note">
-      Clear any number field to remove its override and use the default value (from XIT SET / XIT
-      REP).
+      {{
+        t(
+          'planets.defaults',
+          'Clear any number field to remove its override and use the default value (from XIT SET / XIT REP).',
+        )
+      }}
     </div>
     <table :class="$style.table">
       <thead>
         <tr>
-          <th :class="$style.planet">Planet</th>
+          <th :class="$style.planet">{{ productionHeaderText('planet') }}</th>
           <th>
             <InlineFlex>
-              Resupply Days
+              {{ t('planets.resupplyDays', 'Resupply Days') }}
               <Tooltip
                 position="bottom"
-                :tooltip="`Per-planet override. Leave empty to use the default (${defaultResupply} days) from XIT SET.`" />
+                :tooltip="
+                  t(
+                    'planets.resupplyDefault',
+                    'Per-planet override. Leave empty to use the default ({days} days) from XIT SET.',
+                    { days: String(defaultResupply) },
+                  )
+                " />
             </InlineFlex>
           </th>
           <th>
             <InlineFlex>
-              Pickup
+              {{ t('planets.pickup', 'Pickup') }}
               <Tooltip
                 position="bottom"
-                tooltip="Cargo size (weight / volume) of the ship you collect this base's output with. XIT BS shows a green &#x1F680; next to the base's inventory bar 24 hours before the base's produced goods fill that ship - until a ship is in flight to the planet." />
+                :tooltip="
+                  t(
+                    'planets.pickupTooltip',
+                    'Cargo size (weight / volume) of the ship you collect this base\'s output with. XIT BS shows a green \u{1F680} next to the base\'s inventory bar 24 hours before the base\'s produced goods fill that ship - until a ship is in flight to the planet.',
+                  )
+                " />
             </InlineFlex>
           </th>
           <th>
             <InlineFlex>
-              Repair Threshold
+              {{ t('repair.planetThreshold', 'Repair Threshold') }}
               <Tooltip
                 position="bottom"
-                :tooltip="`Per-planet override. Leave empty to use the default (${defaultThreshold} days) from XIT REP.`" />
+                :tooltip="
+                  t(
+                    'repair.thresholdDefault',
+                    'Per-planet override. Leave empty to use the default ({days} days) from XIT REP.',
+                    { days: String(defaultThreshold) },
+                  )
+                " />
             </InlineFlex>
           </th>
           <th>
             <InlineFlex>
-              Repair Offset
+              {{ t('repair.planetOffset', 'Repair Offset') }}
               <Tooltip
                 position="bottom"
-                :tooltip="`Per-planet override. Leave empty to use the default (${defaultOffset} days) from XIT REP.`" />
+                :tooltip="
+                  t(
+                    'repair.offsetDefault',
+                    'Per-planet override. Leave empty to use the default ({days} days) from XIT REP.',
+                    { days: String(defaultOffset) },
+                  )
+                " />
             </InlineFlex>
           </th>
         </tr>

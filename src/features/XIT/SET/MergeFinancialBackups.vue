@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { financialText as f } from '@src/features/XIT/FIN/financial-text';
 import SectionHeader from '@src/components/SectionHeader.vue';
 import PrunButton from '@src/components/PrunButton.vue';
 import Commands from '@src/components/forms/Commands.vue';
@@ -17,7 +18,7 @@ const backupB = shallowRef<BackupFile>();
 function uploadBackup(target: 'A' | 'B') {
   uploadJson(json => {
     if (!validateBackup(json)) {
-      alert('Invalid backup file.');
+      alert(f('Invalid backup file.'));
       return;
     }
     if (target === 'A') {
@@ -36,7 +37,7 @@ const merge = computed(() => {
 });
 
 function formatTimestamp(timestamp: number) {
-  return timestamp === 0 ? 'no data' : `${ddmmyyyy(timestamp)} ${hhmm(timestamp)}`;
+  return timestamp === 0 ? f('no data') : `${ddmmyyyy(timestamp)} ${hhmm(timestamp)}`;
 }
 
 function download() {
@@ -48,51 +49,67 @@ function download() {
 </script>
 
 <template>
-  <SectionHeader>Merge Financial Backups</SectionHeader>
+  <SectionHeader>{{ f('Merge Financial Backups') }}</SectionHeader>
   <form>
-    <Commands label="Backup A">
+    <Commands :label="f('Backup A')">
       <PrunButton
         primary
-        data-tooltip="A backup is a user data file saved with Export User Data on the Gameplay tab in XIT SET."
+        :data-tooltip="
+          f(
+            'A backup is a user data file saved with Export User Data on the Gameplay tab in XIT SET.',
+          )
+        "
         data-tooltip-position="left"
         @click="uploadBackup('A')">
-        Upload
+        {{ f('Upload') }}
       </PrunButton>
     </Commands>
-    <Commands label="Backup B">
+    <Commands :label="f('Backup B')">
       <PrunButton
         primary
-        data-tooltip="A backup is a user data file saved with Export User Data on the Gameplay tab in XIT SET."
+        :data-tooltip="
+          f(
+            'A backup is a user data file saved with Export User Data on the Gameplay tab in XIT SET.',
+          )
+        "
         data-tooltip-position="left"
         @click="uploadBackup('B')">
-        Upload
+        {{ f('Upload') }}
       </PrunButton>
     </Commands>
   </form>
   <template v-if="merge">
-    <SectionHeader>Report</SectionHeader>
+    <SectionHeader>{{ f('Report') }}</SectionHeader>
     <form>
-      <Active label="Base backup">{{ merge.report.base }}</Active>
-      <Active label="Base latest day">{{ formatTimestamp(merge.report.baseLatest) }}</Active>
-      <Active label="Other latest day">{{ formatTimestamp(merge.report.otherLatest) }}</Active>
-      <Active label="Days added (v1)">
+      <Active :label="f('Base backup')">{{ merge.report.base }}</Active>
+      <Active :label="f('Base latest day')">{{ formatTimestamp(merge.report.baseLatest) }}</Active>
+      <Active :label="f('Other latest day')">{{
+        formatTimestamp(merge.report.otherLatest)
+      }}</Active>
+      <Active :label="f('Days added (v1)')">
         {{
           merge.report.v1Mismatch
-            ? `skipped, data length mismatch (${merge.report.v1Mismatch[0]} vs ${merge.report.v1Mismatch[1]})`
+            ? f('skipped, data length mismatch ({left} vs {right})', {
+                left: String(merge.report.v1Mismatch[0]),
+                right: String(merge.report.v1Mismatch[1]),
+              })
             : merge.report.v1DaysAdded
         }}
       </Active>
-      <Active label="Days added (v2)">
+      <Active :label="f('Days added (v2)')">
         {{
           merge.report.v2Mismatch
-            ? `skipped, data length mismatch (${merge.report.v2Mismatch[0]} vs ${merge.report.v2Mismatch[1]})`
+            ? f('skipped, data length mismatch ({left} vs {right})', {
+                left: String(merge.report.v2Mismatch[0]),
+                right: String(merge.report.v2Mismatch[1]),
+              })
             : merge.report.v2DaysAdded
         }}
       </Active>
     </form>
     <form>
       <Commands>
-        <PrunButton primary @click="download">Download Merged Backup</PrunButton>
+        <PrunButton primary @click="download">{{ f('Download Merged Backup') }}</PrunButton>
       </Commands>
     </form>
   </template>

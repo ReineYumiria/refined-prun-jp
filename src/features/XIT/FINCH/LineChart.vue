@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { financialText as f } from '@src/features/XIT/FIN/financial-text';
 import { Line } from 'vue-chartjs';
 import {
   CategoryScale,
@@ -132,7 +133,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
       type: 'time',
       title: {
         display: true,
-        text: 'Date',
+        text: f('Date'),
         color: '#eeeeee',
         font: {
           family: '"Droid Sans", sans-serif',

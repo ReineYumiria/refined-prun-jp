@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText, actionOptions } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import { sitesStore } from '@src/infrastructure/prun-api/data/sites';
 import { getEntityNameFromAddress } from '@src/infrastructure/prun-api/data/addresses';
@@ -49,18 +50,18 @@ defineExpose({ validate, save });
 </script>
 
 <template>
-  <Active label="Planet" :error="planetError">
-    <SelectInput v-model="planet" :options="planets" />
+  <Active :label="actionText('Planet')" :error="planetError">
+    <SelectInput v-model="planet" :options="actionOptions(planets)" />
   </Active>
   <Active
-    label="Day Threshold"
+    :label="actionText('Day Threshold')"
     tooltip="All buildings older than this threshold will be repaired.
      If no number is provided all buildings are repaired.">
     <NumberInput v-model="days" optional float />
   </Active>
   <Active
-    label="Time Offset"
-    tooltip="The number of days in the future this repair will be conducted."
+    :label="actionText('Time Offset')"
+    :tooltip="actionText('The number of days in the future this repair will be conducted.')"
     :error="advanceDaysError">
     <NumberInput v-model="advanceDays" float />
   </Active>

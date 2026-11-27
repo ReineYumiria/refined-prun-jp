@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText, actionOptions } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import SelectInput from '@src/components/forms/SelectInput.vue';
 import NumericInput from '@src/components/forms/NumericInput.vue';
@@ -78,31 +79,31 @@ defineExpose({ validate, save });
 </script>
 
 <template>
-  <Active label="Material Group">
+  <Active :label="actionText('Material Group')">
     <SelectInput v-model="materialGroup" :options="materialGroups" />
   </Active>
 
-  <Active label="Origin">
-    <SelectInput v-model="contOrigin" :options="locationOptions" />
+  <Active :label="actionText('Origin')">
+    <SelectInput v-model="contOrigin" :options="actionOptions(locationOptions)" />
   </Active>
 
-  <Active label="Destination">
-    <SelectInput v-model="contDest" :options="locationOptions" />
+  <Active :label="actionText('Destination')">
+    <SelectInput v-model="contDest" :options="actionOptions(locationOptions)" />
   </Active>
 
-  <Active label="Currency">
+  <Active :label="actionText('Currency')">
     <SelectInput v-model="currency" :options="currencies" />
   </Active>
 
-  <Active label="Payment per Ton">
+  <Active :label="actionText('Payment per Ton')">
     <NumericInput v-model="paymentPerTon" :min="0" :step="1" placeholder="0" />
   </Active>
 
-  <Active label="Days to Fulfill">
+  <Active :label="actionText('Days to Fulfill')">
     <NumericInput v-model="daysToFulfill" :min="minContractDays" :max="maxContractDays" :step="1" />
   </Active>
 
-  <Active label="Auto-provision">
-    <RadioItem v-model="autoProvision">enable auto-provision</RadioItem>
+  <Active :label="actionText('Auto-provision')">
+    <RadioItem v-model="autoProvision">{{ actionText('enable auto-provision') }}</RadioItem>
   </Active>
 </template>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { t } from '@src/infrastructure/i18n';
+import { actionText, pasteText } from '@src/features/XIT/ACT/action-text';
 import Active from '@src/components/forms/Active.vue';
 import { Config } from '@src/features/XIT/ACT/material-groups/paste/config';
 import { parsePaste } from '@src/features/XIT/ACT/material-groups/paste/paste-parse';
@@ -22,26 +24,38 @@ const summary = computed(() => {
     return undefined;
   }
   if (result.value.fatal !== undefined) {
-    return result.value.fatal;
+    return pasteText(result.value.fatal);
   }
   const errorCount = result.value.errors.length;
   if (errorCount > 0) {
-    return `${errorCount} of ${filledRowCount.value} rows have errors`;
+    return t('act.pasteErrors', '{errors} of {total} rows have errors', {
+      errors: String(errorCount),
+      total: String(filledRowCount.value),
+    });
   }
   if (rowCount.value === 0) {
-    return 'No materials parsed';
+    return actionText('No materials parsed');
   }
-  return `${rowCount.value} material${rowCount.value === 1 ? '' : 's'} ready`;
+  return t(
+    'act.pasteReady',
+    rowCount.value === 1 ? '{number} material ready' : '{number} materials ready',
+    { number: String(rowCount.value) },
+  );
 });
 </script>
 
 <template>
   <form>
-    <Active label="Materials" :error="hasError">
+    <Active :label="actionText('Materials')" :error="hasError">
       <textarea
         v-model="config.materials"
         :class="$style.textarea"
-        :placeholder="`Paste from spreadsheet or type manually\nTICKER  AMOUNT  PRICE\nRAT     100     530\n\nPrice column is optional; at most 3 significant figures.\nOne delimiter per paste: tab, comma or semicolon.`"
+        :placeholder="
+          t(
+            'act.pastePlaceholder',
+            `Paste from spreadsheet or type manually\nTICKER  AMOUNT  PRICE\nRAT     100     530\n\nPrice column is optional; at most 3 significant figures.\nOne delimiter per paste: tab, comma or semicolon.`,
+          )
+        "
         spellcheck="false" />
     </Active>
     <div v-if="summary" :class="[$style.summary, hasError ? $style.bad : $style.good]">
@@ -49,8 +63,10 @@ const summary = computed(() => {
     </div>
     <ul v-if="result.fatal === undefined && result.errors.length > 0" :class="$style.errors">
       <li v-for="error in result.errors" :key="error.line">
-        <span :class="$style.line">Row {{ error.line }}</span>
-        {{ error.reason }}
+        <span :class="$style.line">{{
+          t('act.row', 'Row {number}', { number: String(error.line) })
+        }}</span>
+        {{ pasteText(error.reason) }}
       </li>
     </ul>
   </form>

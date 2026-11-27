@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { actionText } from '@src/features/XIT/ACT/action-text';
 import PrunButton from '@src/components/PrunButton.vue';
 import SectionHeader from '@src/components/SectionHeader.vue';
 import Active from '@src/components/forms/Active.vue';
@@ -48,15 +49,15 @@ function onSaveClick() {
 
 <template>
   <div :class="C.DraftConditionEditor.form">
-    <SectionHeader>{{ add ? 'Add' : 'Edit' }} Action</SectionHeader>
+    <SectionHeader>{{ actionText(add ? 'Add Action' : 'Edit Action') }}</SectionHeader>
     <form>
-      <Active label="Type">
+      <Active :label="actionText('Type')">
         <SelectInput v-model="type" :options="typeOptions" />
       </Active>
-      <Passive v-if="shortDescription" label="Description">
-        <span>{{ shortDescription }}</span>
+      <Passive v-if="shortDescription" :label="actionText('Description')">
+        <span>{{ actionText(shortDescription) }}</span>
       </Passive>
-      <Active label="Name" :error="nameError">
+      <Active :label="actionText('Name')" :error="nameError">
         <TextInput v-model="name" />
       </Active>
       <Component
@@ -66,7 +67,7 @@ function onSaveClick() {
         :action="action"
         :pkg="pkg" />
       <Commands>
-        <PrunButton primary @click="onSaveClick">{{ add ? 'ADD' : 'SAVE' }}</PrunButton>
+        <PrunButton primary @click="onSaveClick">{{ actionText(add ? 'ADD' : 'SAVE') }}</PrunButton>
       </Commands>
     </form>
   </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import fa from '@src/utils/font-awesome.module.css';
-import { friendlyConditionText } from '@src/features/XIT/CONTS/utils';
+import { friendlyConditionText } from './utils';
+import { t } from '@src/infrastructure/i18n';
 import { fulfillCondition } from '@src/infrastructure/prun-ui/utils/fulfill-condition';
 import { isFulfillable } from '@src/core/contract-conditions';
 
@@ -15,7 +16,9 @@ function onFulfillClick(event: MouseEvent) {
 
 const $style = useCssModule();
 const label = computed(() => friendlyConditionText(condition.type));
-const tooltip = computed(() => `Fulfill ${label.value}`);
+const tooltip = computed(() =>
+  t('contracts.fulfillTooltip', 'Fulfill {condition}', { condition: label.value }),
+);
 
 const iconClass = computed(() => {
   switch (condition.status) {
