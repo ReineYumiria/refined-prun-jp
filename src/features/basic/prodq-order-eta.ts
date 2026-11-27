@@ -1,6 +1,6 @@
 import { refPrunId } from '@src/infrastructure/prun-ui/attributes';
 import { productionStore } from '@src/infrastructure/prun-api/data/production';
-import { formatEta } from '@src/utils/format';
+import { bindEtaTooltip, createEtaFormatter } from '@src/utils/eta-format';
 import { timestampEachMinute } from '@src/utils/dayjs';
 import { createReactiveDiv } from '@src/utils/reactive-element';
 import { keepLast } from '@src/utils/keep-last';
@@ -29,12 +29,11 @@ function onOrderSlotReady(slot: HTMLElement, order: HTMLElement, siteId: string)
     }
     return undefined;
   });
-  const eta = computed(() => {
-    return completion.value !== undefined
-      ? `(${formatEta(timestampEachMinute.value, completion.value)})`
-      : undefined;
-  });
+  const format = createEtaFormatter();
+  const display = computed(() => format(timestampEachMinute.value, completion.value));
+  const eta = computed(() => (display.value ? `(${display.value.eta})` : undefined));
   const div = createReactiveDiv(slot, eta);
+  bindEtaTooltip(slot, div, () => display.value?.tooltip);
   keepLast(slot, () => slot, div);
 }
 

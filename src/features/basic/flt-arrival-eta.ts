@@ -1,7 +1,7 @@
 import { ElementTag } from '@src/infrastructure/prun-ui/tagger';
 import { shipsStore } from '@src/infrastructure/prun-api/data/ships';
 import { flightsStore } from '@src/infrastructure/prun-api/data/flights';
-import { formatEta } from '@src/utils/format';
+import { bindEtaTooltip, createEtaFormatter } from '@src/utils/eta-format';
 import { timestampEachMinute } from '@src/utils/dayjs';
 import { refPrunId } from '@src/infrastructure/prun-ui/attributes';
 import { createReactiveSpan } from '@src/utils/reactive-element';
@@ -19,12 +19,11 @@ function onEtaCellReady(cell: HTMLElement) {
     const flight = flightsStore.getById(ship?.flightId);
     return flight?.arrival.timestamp;
   });
-  const eta = computed(() =>
-    arrival.value !== undefined
-      ? ` (${formatEta(timestampEachMinute.value, arrival.value)})`
-      : undefined,
-  );
+  const format = createEtaFormatter();
+  const display = computed(() => format(timestampEachMinute.value, arrival.value));
+  const eta = computed(() => (display.value ? ` (${display.value.eta})` : undefined));
   const span = createReactiveSpan(cell, eta);
+  bindEtaTooltip(cell, span, () => display.value?.tooltip);
   keepLast(cell, () => cell, span);
 }
 

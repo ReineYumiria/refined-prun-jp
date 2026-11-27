@@ -1,4 +1,11 @@
 export const ja: Readonly<Record<string, string>> = {
+  'timeZone.label': 'タイムゾーン',
+  'timeZone.default': '本家既定（従来の表示）',
+  'timeZone.utc': 'UTC（協定世界時）',
+  'timeZone.tokyo': 'JST（日本標準時）',
+  'timeZone.local': 'ブラウザのローカル時刻',
+  'timeZone.description':
+    '対応する航行・生産ETA、契約条件の日時補足、財務日時ラベル、通知の日時補足に、ページ再読み込み後に適用します。本家既定は従来の書式を維持し、ブラウザのローカル時刻と同じ表示になる場合があります。所要時間・計算・集計期間は変わりません。公式CONT・チャットは対象外です。',
   'update.blocked':
     '拡張機能のバージョン情報が一致しないため、自動再読み込みを停止しました（実行中: {current}、インストール先ファイル: {next}）。Chromeの拡張機能管理画面でRefined PrUn JPを再読み込みしてから、このページを再読み込みしてください。バージョンの一致を確認してから操作を続けてください。',
   'update.reloading': 'Refined PrUn JPを3秒後に再読み込みします…',
@@ -1168,4 +1175,10 @@ export const ja: Readonly<Record<string, string>> = {
   'bases.pickupReady': '集荷可能：{current}で容量{size}の船舶が満杯になります（{binding}）',
   'bases.pickupSoon':
     '24時間以内に集荷可能：現在{current}、24時間後{projected}。容量{size}の船舶が満杯になる見込みです（{binding}）',
+  'financial.timeZonePeriodNote':
+    '表示タイムゾーンのみを変更しています。集計期間・比較対象のデータは変わりません。',
+  'financial.recordedAt': '記録時刻',
+  'features.name.nots-timezone': '通知のタイムゾーン日時補足',
+  'features.description.nots-timezone':
+    'NOTS：選択したタイムゾーンの通知日時を補足します。本家既定では変更しません。設定変更後は再読み込みが必要です。',
 };

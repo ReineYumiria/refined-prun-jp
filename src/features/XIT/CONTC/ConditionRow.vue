@@ -3,6 +3,7 @@ import { contractFulfillText } from '@src/features/XIT/CONTS/localization';
 import ContractLink from '@src/features/XIT/CONTC/ContractLink.vue';
 import { timestampEachSecond } from '@src/utils/dayjs';
 import dayjs from 'dayjs';
+import { createEtaFormatter } from '@src/utils/eta-format';
 import ConditionText from '@src/features/XIT/CONTC/ConditionText.vue';
 import PrunButton from '@src/components/PrunButton.vue';
 import { isFulfillable } from '@src/core/contract-conditions';
@@ -18,6 +19,11 @@ const { deadline, contract, condition } = defineProps<{
 function onFulfillClick(event: MouseEvent) {
   void fulfillCondition(event.currentTarget as Element, contract, condition, event.shiftKey);
 }
+
+const format = createEtaFormatter();
+const absoluteDeadline = computed(() =>
+  condition.status === 'FULFILLED' ? undefined : format(timestampEachSecond.value, deadline),
+);
 
 const eta = computed(() => {
   if (!isFinite(deadline)) {
@@ -54,6 +60,13 @@ const eta = computed(() => {
     </td>
     <td>
       {{ eta }}
+      <div
+        v-if="absoluteDeadline"
+        :class="$style.absoluteDeadline"
+        :data-tooltip="absoluteDeadline.tooltip"
+        data-tooltip-position="top">
+        {{ absoluteDeadline.tooltip }}
+      </div>
     </td>
     <td>
       <ConditionText :condition="condition" />
@@ -67,6 +80,10 @@ const eta = computed(() => {
 </template>
 
 <style module>
+.absoluteDeadline {
+  font-size: 10px;
+}
+
 .fulfillCell {
   padding: 2px 4px;
   width: 0;

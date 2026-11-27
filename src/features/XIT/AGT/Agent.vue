@@ -16,7 +16,7 @@ import {
 import { showBuffer } from '@src/infrastructure/prun-ui/buffers';
 import { flightsStore } from '@src/infrastructure/prun-api/data/flights';
 import { getEntityNaturalIdFromAddress } from '@src/infrastructure/prun-api/data/addresses';
-import { formatEta } from '@src/utils/format';
+import { createEtaFormatter } from '@src/utils/eta-format';
 import { timestampEachMinute } from '@src/utils/dayjs';
 import LoadingSpinner from '@src/components/LoadingSpinner.vue';
 import PrunButton from '@src/components/PrunButton.vue';
@@ -34,19 +34,21 @@ async function refresh() {
 const fetched = computed(() => agentChannelStore.fetched.value);
 const inaccessible = computed(() => agentChannelStore.inaccessible.value);
 
+const format = createEtaFormatter();
+
 function getEta(pkg: UserData.ActionPackageData, destinationNaturalId: string | undefined) {
   if (!destinationNaturalId) {
     return undefined;
   }
   const ship = getPackageShip(pkg);
   if (isShipAtDestination(ship, destinationNaturalId)) {
-    return 'Landed';
+    return { eta: 'Landed', tooltip: undefined };
   }
   const flight = flightsStore.getById(ship?.flightId);
   if (!flight || getEntityNaturalIdFromAddress(flight.destination) !== destinationNaturalId) {
     return undefined;
   }
-  return formatEta(timestampEachMinute.value, flight.arrival.timestamp);
+  return format(timestampEachMinute.value, flight.arrival.timestamp);
 }
 
 // Replace natural ids in legacy "Offload <naturalId>" names with the destination's display name.
@@ -109,7 +111,9 @@ function openPackage(messageId: string) {
           </PrunLink>
           <template v-else>--</template>
         </td>
-        <td>{{ entry.eta ?? '--' }}</td>
+        <td :data-tooltip="entry.eta?.tooltip" data-tooltip-position="top">{{
+          entry.eta?.eta ?? '--'
+        }}</td>
         <td>
           <PrunButton v-if="entry.ready" primary @click="openPackage(entry.messageId)">
             OPEN

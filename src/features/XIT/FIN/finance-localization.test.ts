@@ -113,6 +113,8 @@ vi.mock('@src/infrastructure/storage/user-data-finmerge', () => ({
   mergeUserDataBackups: () => undefined,
 }));
 vi.mock('@src/utils/format', () => ({
+  getAppliedTimeZone: () => 'DEFAULT',
+  createConfiguredAbsoluteFormatter: () => (timestamp: number) => String(timestamp),
   fixed0: (x: number) => String(Math.round(x)),
   fixed01: (x: number) => String(x),
   fixed1: (x: number) => x.toFixed(1),

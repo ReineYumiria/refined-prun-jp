@@ -1,3 +1,4 @@
+import { normalizeTimeZoneSetting } from '@src/utils/date-time';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { migrateVersionedUserData } from '@src/store/user-data-versioned-migrations';
 import removeArrayElement from '@src/utils/remove-array-element';
@@ -136,6 +137,8 @@ function renameFeature(userData: any, oldName: string, newName: string) {
 }
 
 export function migrateUserData(userData: any) {
+  // Also normalize imports that have no named migration history.
+  userData.settings.timeZone = normalizeTimeZoneSetting(userData.settings.timeZone);
   // The migrations are ordered from newest to oldest, but we want to run them in order.
   const orderedMigrations = migrations.slice().reverse();
   if (userData.version !== undefined) {

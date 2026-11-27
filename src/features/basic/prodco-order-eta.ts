@@ -1,6 +1,6 @@
 import { calcNewOrderCompletionDate } from '@src/core/prodco-eta';
 import { productionStore } from '@src/infrastructure/prun-api/data/production';
-import { formatEta } from '@src/utils/format';
+import { bindEtaTooltip, createEtaFormatter } from '@src/utils/eta-format';
 import { refAttributeValue, refTextContent } from '@src/utils/reactive-dom';
 import { createReactiveSpan } from '@src/utils/reactive-element';
 import { watchEffectWhileNodeAlive } from '@src/utils/watch';
@@ -31,19 +31,21 @@ function onTileReady(tile: PrunTile) {
     const orderSizeSlider = _$(orderSizeField, 'rc-slider-handle')!;
     const sliderValue = refAttributeValue(orderSizeSlider, 'aria-valuenow');
     const orderSize = computed(() => Number(sliderValue.value));
-    const completion = computed(() => {
+    const format = createEtaFormatter();
+    const display = computed(() => {
       if (!template.value) {
         return undefined;
       }
       const timestamp = calcNewOrderCompletionDate(line.value, template.value, orderSize.value);
-      return timestamp === undefined
-        ? undefined
-        : ` (${formatEta(timestampEachMinute.value, timestamp)})`;
+      return format(timestampEachMinute.value, timestamp);
     });
+    const completion = computed(() => (display.value ? ` (${display.value.eta})` : undefined));
 
     const durationField = form.children[8];
     const durationLabel = _$(durationField, C.StaticInput.static)!;
-    durationLabel.append(createReactiveSpan(durationLabel, completion));
+    const span = createReactiveSpan(durationLabel, completion);
+    bindEtaTooltip(durationLabel, span, () => display.value?.tooltip);
+    durationLabel.append(span);
   });
 }
 

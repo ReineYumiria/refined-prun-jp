@@ -158,6 +158,32 @@ describe('settings and help localization', () => {
     },
   );
 
+  it('renders time zone choices in both languages and binds only the stored setting', async () => {
+    const state = await setupState<{
+      timeZone: { value: string };
+      timeZones: { value: { label: string; value: string }[] };
+    }>(GAME);
+    expect(state.timeZones.value.map(x => x.value)).toEqual([
+      'DEFAULT',
+      'UTC',
+      'Asia/Tokyo',
+      'LOCAL',
+    ]);
+    expect(await render(GAME)).toContain('タイムゾーン');
+    expect(await render(GAME)).toContain('ページ再読み込み後');
+    state.timeZone.value = 'Asia/Tokyo';
+    expect(userData.settings.timeZone).toBe('Asia/Tokyo');
+    const saved = JSON.stringify(userData.settings);
+    mocks.locale = 'en';
+    const html = await render(GAME);
+    expect(html).toContain('Time zone');
+    expect(html).toContain('Browser local');
+    expect(JSON.stringify(userData.settings)).toBe(saved);
+    state.timeZone.value = 'invalid';
+    expect(userData.settings.timeZone).toBe('DEFAULT');
+    expect(mocks.operations).not.toHaveBeenCalled();
+  });
+
   it('translates tab labels but keeps tab identifiers and ACT', async () => {
     mocks.parameters = ['FEAT'];
     const html = await render(SET);

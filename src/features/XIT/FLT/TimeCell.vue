@@ -2,7 +2,8 @@
 import { computed } from 'vue';
 import { shipsStore } from '@src/infrastructure/prun-api/data/ships';
 import { flightsStore } from '@src/infrastructure/prun-api/data/flights';
-import { formatDenseEta, hhmm } from '@src/utils/format';
+import { formatDenseEta } from '@src/utils/format';
+import { createEtaFormatter } from '@src/utils/eta-format';
 import { timestampEachMinute } from '@src/utils/dayjs';
 import { showBuffer } from '@src/infrastructure/prun-ui/buffers';
 import { getInvStore } from '@src/core/store-id';
@@ -16,14 +17,17 @@ const ship = computed(() => shipsStore.getById(props.shipId));
 const flight = computed(() => flightsStore.getById(ship.value?.flightId));
 const inventory = computed(() => getInvStore(ship.value?.idShipStore));
 
+const format = createEtaFormatter();
 const timeData = computed(() => {
   const arrival = flight.value?.arrival.timestamp;
-  if (arrival == null || Number.isNaN(arrival)) {
+  const display = format(timestampEachMinute.value, arrival);
+  if (!display) {
     return null;
   }
   return {
-    relative: formatDenseEta(timestampEachMinute.value, arrival),
-    absolute: hhmm(arrival),
+    relative: formatDenseEta(timestampEachMinute.value, arrival!),
+    absolute: display.time,
+    tooltip: display.tooltip,
   };
 });
 
@@ -35,7 +39,12 @@ const hasItems = computed(() => (inventory.value?.items.length ?? 0) > 0);
     <template v-if="timeData">
       <div :class="$style.timeColumn" @click.stop="showBuffer(`SFC ${ship?.registration}`)">
         <span :class="$style.relativeTime">{{ timeData.relative }}</span>
-        <span :class="$style.absoluteTime">({{ timeData.absolute }})</span>
+        <span
+          :class="$style.absoluteTime"
+          :data-tooltip="timeData.tooltip"
+          data-tooltip-position="top">
+          ({{ timeData.absolute }})
+        </span>
       </div>
     </template>
     <template v-else>

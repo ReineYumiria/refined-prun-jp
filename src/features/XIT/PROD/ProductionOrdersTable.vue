@@ -4,6 +4,7 @@ import MaterialIcon from '@src/components/MaterialIcon.vue';
 import IconCell from './IconCell.vue';
 import { timestampEachMinute } from '@src/utils/dayjs';
 import { t } from '@src/infrastructure/i18n';
+import { createEtaFormatter } from '@src/utils/eta-format';
 
 const $style = useCssModule();
 
@@ -17,6 +18,7 @@ interface StackedOrderGroup {
   count: number;
   amount: number;
   ts?: number;
+  completionTimestamps?: number[];
   label?: string;
   isPlaceholder?: boolean;
   isQueued?: boolean;
@@ -38,6 +40,10 @@ const stackedActive = computed(() => {
     const key = `${order.recipeId}-${bucket}`;
 
     groups[key] ??= { ticker: output.material.ticker, count: 0, amount: 0, ts };
+    // Keep each real completion time when several orders share a display bucket.
+    if (!order.halted && order.completion) {
+      (groups[key].completionTimestamps ??= []).push(order.completion.timestamp);
+    }
     groups[key].count += 1;
     groups[key].amount += output.amount;
   }
@@ -109,6 +115,18 @@ function groupKey(group: StackedOrderGroup, index: number) {
 
 const hasStacks = computed(() => allStackedOrders.value.some(x => x.count > 1));
 
+const format = createEtaFormatter();
+function absoluteCompletions(group: StackedOrderGroup) {
+  if (group.isQueued || group.isPlaceholder) {
+    return [];
+  }
+  const dates = [...new Set(group.completionTimestamps)].flatMap(timestamp => {
+    const display = format(timestampEachMinute.value, timestamp);
+    return display ? [display.tooltip] : [];
+  });
+  return [...new Set(dates)];
+}
+
 const formatTime = (ts: number) => {
   const mins = Math.max(0, Math.floor((ts - timestampEachMinute.value) / 60000));
   if (mins === 0) {
@@ -161,6 +179,14 @@ const formatTime = (ts: number) => {
                     : t('production.error', 'Error')
               }}
             </template>
+            <div
+              v-for="date in absoluteCompletions(group)"
+              :key="date"
+              :class="$style.absoluteCompletion"
+              :data-tooltip="date"
+              data-tooltip-position="top">
+              {{ date }}
+            </div>
           </td>
         </tr>
       </tbody>
@@ -169,6 +195,10 @@ const formatTime = (ts: number) => {
 </template>
 
 <style module>
+.absoluteCompletion {
+  font-size: 10px;
+}
+
 .placeholderStatus {
   color: var(--rp-color-red);
   font-weight: bold;

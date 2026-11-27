@@ -5,8 +5,11 @@ import * as summary from '@src/core/balance/balance-sheet-summary';
 import { SectionData } from '@src/features/XIT/FINBS/balance-section';
 import { liveBalanceSheet } from '@src/core/balance/balance-sheet-live';
 import { ddmmyyyy } from '@src/utils/format';
+import { createFinancialDateFormatters } from '@src/features/XIT/FIN/financial-dates';
 import { lastBalance, previousBalance } from '@src/store/user-data-balance';
 import { userData } from '@src/store/user-data';
+
+const dates = createFinancialDateFormatters();
 
 const currentAssets = computed<SectionData>(() => ({
   name: 'Current Assets',
@@ -347,11 +350,15 @@ const sections = [
       <tr>
         <th>&nbsp;</th>
         <th>{{ f('Current Period') }}</th>
-        <th>
+        <th
+          :data-tooltip="dates.snapshotTooltip(lastBalance?.timestamp)"
+          data-tooltip-position="top">
           <template v-if="lastBalance">{{ ddmmyyyy(lastBalance.timestamp) }}</template>
           <template v-else>{{ f('Last Period') }}</template>
         </th>
-        <th>
+        <th
+          :data-tooltip="dates.snapshotTooltip(previousBalance?.timestamp)"
+          data-tooltip-position="top">
           <template v-if="previousBalance">{{ ddmmyyyy(previousBalance.timestamp) }}</template>
           <template v-else>{{ f('Previous Period') }}</template>
         </th>

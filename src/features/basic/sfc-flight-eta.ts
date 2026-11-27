@@ -1,7 +1,7 @@
 import { refTextContent } from '@src/utils/reactive-dom';
 import { shipsStore } from '@src/infrastructure/prun-api/data/ships';
 import { flightsStore } from '@src/infrastructure/prun-api/data/flights';
-import { formatEta } from '@src/utils/format';
+import { bindEtaTooltip, createEtaFormatter } from '@src/utils/eta-format';
 import { timestampEachMinute } from '@src/utils/dayjs';
 import { createReactiveSpan } from '@src/utils/reactive-element';
 import { keepLast } from '@src/utils/keep-last';
@@ -27,12 +27,11 @@ function onRowReady(
   const arrival = computed(() =>
     getFlightSegmentArrival(ship.value, firstColumn.value, planId.value),
   );
-  const eta = computed(() =>
-    arrival.value !== undefined
-      ? ` (${formatEta(timestampEachMinute.value, arrival.value)})`
-      : undefined,
-  );
+  const format = createEtaFormatter();
+  const display = computed(() => format(timestampEachMinute.value, arrival.value));
+  const eta = computed(() => (display.value ? ` (${display.value.eta})` : undefined));
   const span = createReactiveSpan(row, eta);
+  bindEtaTooltip(row, span, () => display.value?.tooltip);
   keepLast(row, () => row.children[3], span);
 }
 

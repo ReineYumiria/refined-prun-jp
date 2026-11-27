@@ -1,5 +1,6 @@
 declare namespace UserData {
   type TimeFormat = 'DEFAULT' | '24H' | '12H';
+  type TimeZone = import('@src/utils/date-time').TimeZoneSetting;
 
   type CurrencyPreset = 'DEFAULT' | 'AIC' | 'CIS' | 'ICA' | 'NCC' | 'CUSTOM';
   type CurrencyPosition = 'BEFORE' | 'AFTER';

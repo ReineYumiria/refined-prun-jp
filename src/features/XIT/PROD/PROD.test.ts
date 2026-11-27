@@ -55,6 +55,7 @@ vi.mock('@src/utils/dayjs', async () => ({
   timestampEachMinute: (await import('vue')).ref(mocks.now),
 }));
 vi.mock('@src/utils/format', () => ({
+  createConfiguredAbsoluteFormatter: () => (timestamp: number) => String(timestamp),
   percent0: (x: number) => `${Math.round(x * 100)}%`,
   percent2: (x: number) => `${(x * 100).toFixed(2)}%`,
 }));

@@ -15,7 +15,8 @@ import {
   Tooltip,
 } from 'chart.js';
 import zoomPlugin from 'chartjs-plugin-zoom';
-import { fixed0, fixed01, hhmm, ddmm, ddmmyyyy, formatCurrency, percent2 } from '@src/utils/format';
+import { createFinancialDateFormatters } from '@src/features/XIT/FIN/financial-dates';
+import { fixed0, fixed01, formatCurrency, percent2 } from '@src/utils/format';
 
 Chart.register(
   LineController,
@@ -47,6 +48,8 @@ const {
   yLabel?: string;
   zoom?: boolean;
 }>();
+
+const dates = createFinancialDateFormatters();
 
 const sortedYData = computed(() => ydata.slice().sort((a, b) => a - b));
 const minY = computed(() => sortedYData.value[0] ?? 0);
@@ -145,7 +148,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
       ticks: {
         color: '#999',
         callback(value: string | number) {
-          return ddmm(Number(value));
+          return dates.axisLabel(Number(value));
         },
       },
     },
@@ -200,8 +203,9 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
           if (timestamp === undefined) {
             return;
           }
-          return `${hhmm(timestamp)} ${ddmmyyyy(timestamp)}`;
+          return dates.tooltipTitle(timestamp);
         },
+        afterBody: () => dates.tooltipNote(),
         label(item): string | void {
           let label = item.dataset.label ?? '';
 

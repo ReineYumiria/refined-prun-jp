@@ -90,7 +90,10 @@ vi.mock('@src/infrastructure/prun-ui/utils/fulfill-condition', () => ({
 }));
 vi.mock('@src/infrastructure/prun-ui/buffers', () => ({ showBuffer: vi.fn() }));
 vi.mock('@src/utils/dayjs', async () => ({ timestampEachSecond: (await import('vue')).ref(0) }));
-vi.mock('@src/utils/format', () => ({ fixed02: (value: number) => String(value) }));
+vi.mock('@src/utils/format', () => ({
+  fixed02: (value: number) => String(value),
+  createConfiguredAbsoluteFormatter: () => (timestamp: number) => String(timestamp),
+}));
 vi.mock('@src/components/ShipmentIcon.vue', () => ({ default: { render: () => null } }));
 vi.mock('@src/components/MaterialIcon.vue', () => ({ default: { render: () => null } }));
 vi.mock('../CONTC/AddressLink.vue', () => ({

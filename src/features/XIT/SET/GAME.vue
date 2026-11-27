@@ -31,6 +31,19 @@ import { grip } from '@src/components/grip';
 import GripChar from '@src/components/grip/GripChar.vue';
 import { t } from '@src/infrastructure/i18n';
 
+import { normalizeTimeZoneSetting } from '@src/utils/date-time';
+
+const timeZone = computed({
+  get: () => normalizeTimeZoneSetting(userData.settings.timeZone),
+  set: value => (userData.settings.timeZone = normalizeTimeZoneSetting(value)),
+});
+const timeZones = computed(() => [
+  { value: 'DEFAULT', label: t('timeZone.default', 'Upstream default (unchanged)') },
+  { value: 'UTC', label: t('timeZone.utc', 'UTC') },
+  { value: 'Asia/Tokyo', label: t('timeZone.tokyo', 'JST (Asia/Tokyo)') },
+  { value: 'LOCAL', label: t('timeZone.local', 'Browser local') },
+]);
+
 const isDefault24 = computed(() => {
   return hhForXitSet.value(dayjs.duration(12, 'hours').asMilliseconds()) === '13';
 });
@@ -195,6 +208,15 @@ function confirmResetAllData(ev: Event) {
     <Active :label="s('Time format')">
       <SelectInput v-model="timeFormat" :options="settingsOptions(timeFormats)" />
     </Active>
+    <Active :label="t('timeZone.label', 'Time zone')">
+      <SelectInput v-model="timeZone" :options="timeZones" />
+    </Active>
+    <p>{{
+      t(
+        'timeZone.description',
+        'Applies after reloading to supported flight/production ETAs, contract-condition supplements, financial date labels and notification supplements. Upstream default preserves existing formatting; Browser local can produce the same result. Durations, calculations and accounting periods do not change. Official CONT and chat timestamps are not supported.',
+      )
+    }}</p>
     <Active :label="s('Default CX Chart Type')">
       <SelectInput
         v-model="userData.settings.defaultChartType"

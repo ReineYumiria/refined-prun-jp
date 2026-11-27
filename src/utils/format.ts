@@ -1,3 +1,8 @@
+import {
+  createAbsoluteTimestampFormatter,
+  normalizeTimeZoneSetting,
+  resolveDisplayTimeZone,
+} from './date-time';
 import { diffDays } from '@src/utils/time-diff';
 import { userData } from '@src/store/user-data';
 import { isPresent } from 'ts-extras';
@@ -32,6 +37,27 @@ function dateTimeFormat(options: Intl.DateTimeFormatOptions | (() => Intl.DateTi
     );
   });
   return (date?: number | Date | undefined) => format.value.format(date);
+}
+
+let appliedTimeZone: UserData.TimeZone = 'DEFAULT';
+
+// Called by startup after loading saved settings. UI edits only affect the next page load.
+export function initializeDateTimeFormatting() {
+  appliedTimeZone = normalizeTimeZoneSetting(userData.settings.timeZone);
+}
+
+export function getAppliedTimeZone() {
+  return appliedTimeZone;
+}
+
+// Capture the applied zone when a display opts in.
+// Existing formatters remain unchanged until callers opt in to this factory.
+export function createConfiguredAbsoluteFormatter(options: Intl.DateTimeFormatOptions) {
+  const timeZone = resolveDisplayTimeZone(appliedTimeZone);
+  const format = computed(() =>
+    createAbsoluteTimestampFormatter(locale.value, { ...options, hour12: hour12.value, timeZone }),
+  );
+  return (timestamp: number | Date | undefined | null) => format.value(timestamp);
 }
 
 function numberFormat(options: Intl.NumberFormatOptions | (() => Intl.NumberFormatOptions)) {
