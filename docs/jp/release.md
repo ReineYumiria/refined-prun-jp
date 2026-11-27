@@ -1,6 +1,6 @@
 # JP版バージョン・リリース準備
 
-## JP-B006再発防止の検証（v1.1.1予定）
+## JP-B006再発防止の検証（v1.1.1）
 
 バージョンの正はpublic/manifest.jsonのままです。package.jsonとの同期は行いません。Chromeが保持する版とファイルの版の不一致を最初に生んだ原因は未特定です。今回の対策は不一致継続時の再読み込み回数を制限するもので、不一致発生の完全防止ではありません。
 
@@ -17,11 +17,11 @@
 
 ## バージョンの管理元
 
-JP-F001は開発完了・最終GOです。[開発資料](xit-command-autocomplete.md)に検証結果と制約を記録しています。v1.1.0へ更新し、commit・注釈付きタグ・pushは最終承認待ちです。一般配布はJP-F002「タイムゾーン設定・JST対応」の完了後とします。
+JP-F001は開発完了・最終GOです。[開発資料](xit-command-autocomplete.md)に検証結果と制約を記録しています。v1.1.0はcommit・注釈付きタグ・originへのpushまで完了しています。一般配布はJP-F002「タイムゾーン設定・JST対応」の完了後とします。
 
 本実装の設定方針は新規データ初期ON・既存disabled一覧保持です。PoCの自動無効化と手動無効化は同じ記録であるため、一括で無効化IDを除去しません。初期OFFのPoC用マイグレーションは未リリースの作業差分から除去していますが、保存済みのPoCマイグレーションIDやユーザーの選択は保持します。保存キー/形式の追加はありません。
 
-JP版1.1.0は`public/manifest.json`の`version`で管理します。Viteがpublicのmanifestを`dist/manifest.json`へコピーし、Chromeはその値を表示します。起動処理も`chrome.runtime.getManifest().version`をconfigへ渡すので、ゲーム内の既存バージョン表示にも反映されます。
+JP版1.1.1は`public/manifest.json`の`version`で管理します。Viteがpublicのmanifestを`dist/manifest.json`へコピーし、Chromeはその値を表示します。起動処理も`chrome.runtime.getManifest().version`をconfigへ渡すので、ゲーム内の既存バージョン表示にも反映されます。
 
 package.jsonの`version: "1"`は本家由来のprivateパッケージのメタデータで、拡張機能のバージョン生成元ではありません。name、repository、packageManager等も本家由来の値を維持しています。JP版情報はREADME-JPとこの文書で区別し、package.json・lockfile・Viteへ新たな同期処理を追加しません。
 
@@ -78,7 +78,7 @@ Document local installation, backups, upstream updates, and release safeguards.
 - `.tmp`、`dist`、`node_modules`、環境ファイル、秘密情報、個人/ゲーム実データは収録しません。バックアップJSONも含めません。
 - LICENSE、本家CHANGELOG、既存著作権、第三者通知を保持します。
 - `pnpm install --frozen-lockfile`、`pnpm build`、`pnpm test`と差分確認を行います。インデックスに収録する段階では`git diff --cached`も全体確認します。
-- distの名称/1.1.0、同じ拡張IDと設定へのアクセスをChromeで確認します。表示名/版のみの変更ではID生成元や保存キーを変更しません。
+- distの名称/1.1.1、同じ拡張IDと設定へのアクセスをChromeで確認します。表示名/版のみの変更ではID生成元や保存キーを変更しません。
 - XIT WHATSNEWは本家の履歴との比較を維持します。JP版の正しい変更履歴はCHANGELOG-JPを参照します。
 
 承認後のpush先は`origin`の`main`、すなわち`https://github.com/ReineYumiria/refined-prun-jp.git`を提案します。HEADと差分を再確認し、upstreamへpushしません。強制pushは提案しません。
@@ -99,3 +99,13 @@ Font Awesomeの2つのwoff2はpublic/assetsからdist/assetsへコピーされ�
 ESLintPoorConcurrencyWarningは`eslint --concurrency auto`の並列処理オーバーヘッドに関する性能通知です。lint失敗や検査省略を示すものではありません。依存関係や並列設定をこの版で変更しません。
 
 最終ビルドではRolldownの`PLUGIN_TIMINGS`も出力されました。プラグインフックの処理時間を示す性能診断で、ビルドはexit 0でした。フォント2件・ESLint性能通知と区別して記録し、この版では最適化のための設定変更を行いません。
+
+## v1.1.1の検証結果と収録案
+
+2026-11-27、ユーザーによる通常環境の実機回帰検証は問題なし。隔離した一時プロファイルのヘッドレスChromeでローカルハーネス8シナリオ成功。実装ソースの更新監視・通知・翻訳を使い、location.reload()による実ナビゲーションとsessionStorageの維持を確認しました。
+正常更新は再読み込み1回後に一致・記録解除。同一ペアは1回、異なるペアは3回、交互ペアも履歴で停止。公式CSSなしで日英通知・閉じる・通知外要素のヒット判定を確認しました。ストレージ不可/保存失敗はストレージ取得口への失敗注入、破損はハーネス専用記録で確認しました。
+これはChrome拡張の実更新配信・通常ゲームDOM・手動のポインター操作・ブラウザ設定による実ストレージ拒否の検証ではありません。通常環境を意図的に不整合にしていません。
+
+推奨commitは`fix: prevent repeated reloads on extension version mismatch`（実装・辞書・テスト・成果物検査・package scripts・保守資料）と`chore: prepare Refined PrUn JP v1.1.1`（manifest・版と検証結果の確定）。共通文書は承認後にhunkで区分し、各段階のビルドとテストを確認します。最終commitへの注釈付きタグ案は`jp-v1.1.1`。承認後に指定の2commitと注釈付きタグを作成し、originへ送信する手順です。
+
+最終自動検証：57ファイル632テスト成功。pnpm build（ESLint・TypeScript・Vite・成果物検査を含む）とpnpm check:build単独が成功。public/distはともにRefined PrUn JP / 1.1.1。警告は既存のフォント参照2件。1.1.1成果物での通常Chrome最終確認も問題なく完了し、commit・タグ・pushはユーザー承認済みです。
