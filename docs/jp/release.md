@@ -52,6 +52,22 @@ package.jsonの`version: "1"`は本家由来のprivateパッケージのメタ�
 
 ## 公開ワークフローの扱い
 
+### JP専用CI
+
+2026-11-28、ユーザーが管理画面でフォークの「Workflows aren’t being run on this forked repository」を確認し、CI未実行の原因を確定しました。ユーザーによるActions有効化は完了しています。有効化後の実行成功とは区別します。
+
+ユーザー確認済み設定：Actions/reusable workflowsはすべて許可、完全SHA固定の強制OFF、ログ/成果物保存90日、初回外部コントリビューターは承認必須、既定権限はcontents/packages読取、ActionsによるPR作成・承認OFF。追加の設定変更は行いません。
+
+`.github/workflows/jp-ci.yml`（JP CI）は実装済み・リモート実行未確認です。mainへのpush、main対象PR、検証専用workflow_dispatchに対応し、JPリポジトリだけで実行します。contents: read、checkout認証情報の保持なし、20分timeout、同じイベント/参照の古い実行をキャンセルします。pull_request_target、独自Secrets、公開/配信処理は使いません。
+
+既存と同じcheckout/setup-node/pnpm action-setupのv4を採用。Nodeは.nvmrcの22.16.0、pnpmはpackage.jsonの11.15.0を読み、固定値の重複管理を避けます。Ubuntu 24.04上でLFS付きcheckout、git lfs fsck、manifest参照アイコンのPNGシグネチャ/IHDR/寸法検査、frozen install、pnpm test、pnpm buildを実行します。testはvitest runでwatchしません。buildにlint・tsc・check:buildが含まれるため別途重複実行しません。成果物検査はdist側の参照ファイル存在も確認します。PNGの検査は画像の見た目を保証するものではありません。
+
+既存Lint Checkは今回は維持するため、lint/型検査が重複します。初回リモート成功後、JP版のみ既存Lint jobを抑制する最小ガード追加を別途検討します。本家Lintの内容は残し、Releaseと本家限定ガードは維持します。Actionsのv4参照は可変タグのため、将来のSHA固定・更新管理は別途判断します。
+
+承認後の確認：commit/push → Actionsで対象HEADのJP CIを確認 → install/test/build/LFS検査の結果を確認 → 必要なら承認後に手動実行も検証。PRイベント・外部PRの承認・runnerのネットワーク/LFS制限はローカル検証だけでは保証できません。実行記録なし・待機・失敗は成功と扱いません。今回commit/push・手動実行は行いません。
+
+Phase 6-B-2のローカル検証：68ファイル867テスト、pnpm build（lint/tsc/check:build含む）、YAML構文/構造検査、Prettier、実アイコンのPNG/寸法検査、Git差分チェックに成功。actionlintは環境にないため未実施です。WindowsのNode 24.16.0/pnpm 11.25.0での結果であり、CI指定のNode 22.16.0/pnpm 11.15.0・Ubuntu上のfrozen install/LFS取得/実行成功は未確認です。
+
 `.github/workflows/release.yml`は本家向けの手動実行ワークフローです。本家のdaily-version生成、CHANGELOG書換え、commit・タグ・push、GitHub Release作成、Chrome/Firefoxへの送信処理が含まれます。
 
 JP版ではbuild jobに`github.repository == 'refined-prun/refined-prun'`のガードを追加しています。フォークで手動起動してもbuildはスキップされ、依存するストア送信jobも実行されません。通常のpushやタグ作成では、このワークフロー自体が起動する構成ではありません。

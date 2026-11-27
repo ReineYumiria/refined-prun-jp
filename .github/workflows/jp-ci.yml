@@ -1,0 +1,66 @@
+name: JP CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jp-ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    if: github.repository == 'ReineYumiria/refined-prun-jp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout source and LFS assets
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+          persist-credentials: false
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        # Read the exact pnpm version from package.json.
+        with:
+          run_install: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Verify LFS assets and JP icons
+        run: |
+          git lfs fsck
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const manifest = JSON.parse(fs.readFileSync('public/manifest.json', 'utf8'));
+          const icons = { ...manifest.icons, ...manifest.action?.default_icon };
+          for (const [size, file] of Object.entries(icons)) {
+            const data = fs.readFileSync(`public/${file}`);
+            if (data.length < 24 || data.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a' ||
+                data.toString('ascii', 12, 16) !== 'IHDR' ||
+                data.readUInt32BE(16) !== Number(size) || data.readUInt32BE(20) !== Number(size)) {
+              throw new Error(`Invalid PNG icon or unresolved LFS pointer: ${file}`);
+            }
+          }
+          NODE
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Build and verify artifacts
+        # Includes ESLint, TypeScript and check:build.
+        run: pnpm build
