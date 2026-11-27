@@ -1181,4 +1181,8 @@ export const ja: Readonly<Record<string, string>> = {
   'features.name.nots-timezone': '通知のタイムゾーン日時補足',
   'features.description.nots-timezone':
     'NOTS：選択したタイムゾーンの通知日時を補足します。本家既定では変更しません。設定変更後は再読み込みが必要です。',
+  'inventory.transferQuantity': '数量',
+  'features.name.mtra-localize-amount': '物資移動の数量ラベルを修正',
+  'features.description.mtra-localize-amount':
+    'MTRA：物資移動の数量指定ラベルを日本語環境で「数量」に修正します。金額の表示は変更しません。',
 };
