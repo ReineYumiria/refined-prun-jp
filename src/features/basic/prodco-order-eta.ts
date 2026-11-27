@@ -1,3 +1,4 @@
+import { calcNewOrderCompletionDate } from '@src/core/prodco-eta';
 import { productionStore } from '@src/infrastructure/prun-api/data/production';
 import { formatEta } from '@src/utils/format';
 import { refAttributeValue, refTextContent } from '@src/utils/reactive-dom';
@@ -6,7 +7,7 @@ import { watchEffectWhileNodeAlive } from '@src/utils/watch';
 import { timestampEachMinute } from '@src/utils/dayjs';
 
 function onTileReady(tile: PrunTile) {
-  const line = computed(() => productionStore.getById(tile.parameter)!);
+  const line = computed(() => productionStore.getById(tile.parameter));
   subscribe($$(tile.anchor, C.ProductionLine.form), form => {
     const template = ref<PrunApi.ProductionTemplate>();
     const templateField = form.children[5];
@@ -34,7 +35,10 @@ function onTileReady(tile: PrunTile) {
       if (!template.value) {
         return undefined;
       }
-      return ` (${formatEta(timestampEachMinute.value, calcCompletionDate(line.value, template.value, orderSize.value))})`;
+      const timestamp = calcNewOrderCompletionDate(line.value, template.value, orderSize.value);
+      return timestamp === undefined
+        ? undefined
+        : ` (${formatEta(timestampEachMinute.value, timestamp)})`;
     });
 
     const durationField = form.children[8];
@@ -53,8 +57,11 @@ function getMaterialsFromElements(elements: Element[]) {
   return result;
 }
 
-function parseTemplate(line: PrunApi.ProductionLine, templateElement: HTMLElement | undefined) {
-  if (!templateElement) {
+function parseTemplate(
+  line: PrunApi.ProductionLine | undefined,
+  templateElement: HTMLElement | undefined,
+) {
+  if (!line || !templateElement) {
     return undefined;
   }
   // The structure of the template element looks like this:
@@ -89,31 +96,6 @@ function parseTemplate(line: PrunApi.ProductionLine, templateElement: HTMLElemen
 
 function findFactor(factors: PrunApi.ProductionFactor[], ticker: string, factor: number) {
   return factors.find(x => x.material.ticker === ticker && x.factor === factor);
-}
-
-function calcCompletionDate(
-  line: PrunApi.ProductionLine,
-  template: PrunApi.ProductionTemplate,
-  orderSize: number,
-): number {
-  const templateDuration = template.duration.millis * orderSize;
-  if (line.orders.length < line.capacity) {
-    return templateDuration;
-  }
-
-  const queue: number[] = [];
-  for (const lineOrder of line.orders) {
-    if (lineOrder.completion) {
-      queue.push(lineOrder.completion.timestamp);
-    } else if (queue.length < line.capacity) {
-      queue.push(Date.now() + lineOrder.duration!.millis);
-    } else {
-      queue.sort();
-      queue.push(queue.shift()! + lineOrder.duration!.millis);
-    }
-  }
-  queue.sort();
-  return queue.shift()! + templateDuration;
 }
 
 function init() {
