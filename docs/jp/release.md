@@ -2,7 +2,11 @@
 
 ## バージョンの管理元
 
-JP版1.0.0は`public/manifest.json`の`version`で管理します。Viteがpublicのmanifestを`dist/manifest.json`へコピーし、Chromeはその値を表示します。起動処理も`chrome.runtime.getManifest().version`をconfigへ渡すので、ゲーム内の既存バージョン表示にも反映されます。
+JP-F001は開発完了・最終GOです。[開発資料](xit-command-autocomplete.md)に検証結果と制約を記録しています。v1.1.0へ更新し、commit・注釈付きタグ・pushは最終承認待ちです。一般配布はJP-F002「タイムゾーン設定・JST対応」の完了後とします。
+
+本実装の設定方針は新規データ初期ON・既存disabled一覧保持です。PoCの自動無効化と手動無効化は同じ記録であるため、一括で無効化IDを除去しません。初期OFFのPoC用マイグレーションは未リリースの作業差分から除去していますが、保存済みのPoCマイグレーションIDやユーザーの選択は保持します。保存キー/形式の追加はありません。
+
+JP版1.1.0は`public/manifest.json`の`version`で管理します。Viteがpublicのmanifestを`dist/manifest.json`へコピーし、Chromeはその値を表示します。起動処理も`chrome.runtime.getManifest().version`をconfigへ渡すので、ゲーム内の既存バージョン表示にも反映されます。
 
 package.jsonの`version: "1"`は本家由来のprivateパッケージのメタデータで、拡張機能のバージョン生成元ではありません。name、repository、packageManager等も本家由来の値を維持しています。JP版情報はREADME-JPとこの文書で区別し、package.json・lockfile・Viteへ新たな同期処理を追加しません。
 
@@ -22,7 +26,9 @@ Lint Checkは従来どおりmainへのpushとpull_requestで実行されます�
 
 upstream取り込み時に新規jobや条件変更がないか確認し、フォーク側の実行防止を維持します。リポジトリ設定・認証情報・公開環境の変更はこの作業に含みません。
 
-## 初回commit構成案
+## 初回commit構成案（v1.0.0準備時の記録）
+
+以下は初版準備時の構成案です。初版はすでに`f3ed9867be1a081238c2150afb416efab5bb49b7`と`jp-v1.0.0`で確定しています。現在の未リリース変更の収録一覧や次版タグ案として、そのまま再利用しないでください。
 
 実行前にレーネの承認を受けます。`git add`、commit、push、タグ、GitHub Releaseは別途許可されるまで行いません。
 
@@ -57,9 +63,24 @@ Document local installation, backups, upstream updates, and release safeguards.
 - `.tmp`、`dist`、`node_modules`、環境ファイル、秘密情報、個人/ゲーム実データは収録しません。バックアップJSONも含めません。
 - LICENSE、本家CHANGELOG、既存著作権、第三者通知を保持します。
 - `pnpm install --frozen-lockfile`、`pnpm build`、`pnpm test`と差分確認を行います。インデックスに収録する段階では`git diff --cached`も全体確認します。
-- distの名称/1.0.0、同じ拡張IDと設定へのアクセスをChromeで確認します。表示名/版のみの変更ではID生成元や保存キーを変更しません。
+- distの名称/1.1.0、同じ拡張IDと設定へのアクセスをChromeで確認します。表示名/版のみの変更ではID生成元や保存キーを変更しません。
 - XIT WHATSNEWは本家の履歴との比較を維持します。JP版の正しい変更履歴はCHANGELOG-JPを参照します。
 
 承認後のpush先は`origin`の`main`、すなわち`https://github.com/ReineYumiria/refined-prun-jp.git`を提案します。HEADと差分を再確認し、upstreamへpushしません。強制pushは提案しません。
 
-版の対象commitが確定した後、注釈付きタグ`jp-v1.0.0`（メッセージ`Refined PrUn JP v1.0.0`）を提案します。本家タグと区別します。タグ作成/送信は承認後です。GitHub Releaseとストア公開はこの準備作業では実施しません。
+## v1.1.0のcommit・タグ案
+
+1. `feat: add XIT command autocomplete`
+   - 入力補完8ファイル、説明解決2ファイル、既存登録・翻訳・CMDS・Sidebar・関連テストと開発資料を収録します。
+2. `chore: prepare Refined PrUn JP v1.1.0`
+   - public/manifest.jsonの版更新、JP版ドキュメントの版・検証結果・完了状態の確定を収録します。
+
+同じドキュメント内の機能説明と版確定部分は、承認後にhunk単位で区分します。各commitの単独ビルド・テストを確認し、分割のために既存実装を捨てません。今回はステージ操作も行いません。
+最終commitへ注釈付きタグ`jp-v1.1.0`（メッセージ`Refined PrUn JP v1.1.0`）を作成する案です。承認後にorigin/mainと当該タグをoriginへ送信し、upstreamには送信しません。force push、GitHub Release、ストア公開は行いません。既存のjp-v1.0.0は維持します。
+
+## ビルド警告
+
+Font Awesomeの2つのwoff2はpublic/assetsからdist/assetsへコピーされ、CSS中の相対URLは実行時解決されます。Viteの参照解決警告だけではフォント欠落を意味しません。更新時はファイルと実際の読み込み先を確認します。
+ESLintPoorConcurrencyWarningは`eslint --concurrency auto`の並列処理オーバーヘッドに関する性能通知です。lint失敗や検査省略を示すものではありません。依存関係や並列設定をこの版で変更しません。
+
+最終ビルドではRolldownの`PLUGIN_TIMINGS`も出力されました。プラグインフックの処理時間を示す性能診断で、ビルドはexit 0でした。フォント2件・ESLint性能通知と区別して記録し、この版では最適化のための設定変更を行いません。
