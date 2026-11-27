@@ -1,5 +1,26 @@
 # JP版バージョン・リリース準備
 
+## v1.2.0正式確定（Phase 5-B-5C）
+
+manifestは1.2.0、本家由来のpackage.jsonは維持します。ユーザーの最終実機検証は合格し、3commit・注釈付きタグ・originへのpushが承認されました。JP-F002の[対応範囲とDEFAULT互換性](time-zone.md)を確定し、公式CONT・公式チャットを対象外とします。
+
+- 初期値DEFAULT、UTC/Asia/Tokyo/LOCALの4択、保存後ページreload。日英/12H24Hを維持。
+- 主ETA変換と完全日時tooltip、XIT PROD/CONTCの日時補足、財務ラベル/記録日時tooltip、NOTS直接補足を区別。
+- 財務集計/圧縮/週比較/目盛計算、所要時間、元timestampは変更しない。
+- JP-B001は空きスロットの所要時間を絶対timestampとして返す不具合の独立修正。
+- NOTSはユーザー実機合格。CONTC、PRODCO空き/満杯、FINCH/FINBSは個別実機確認を保留。
+
+ユーザーの最終実機検証合格と、CONTC/PRODCO空き・満杯/FINCH/FINBSの個別保留は区別します。JP-CI001は一般配布前の安定化へ引き継ぎ、CI変更・手動実行は行いません。
+
+最終確認はbuild/check:build/test/lint/tsc/diff、public/distの1.2.0一致、同じ読込先の拡張機能reload→ゲームreload→正常起動を順に行います。検証のために契約や注文を作りません。実機機会のみ不足する項目は自動/隔離検証の根拠と残存リスクを明示し、重大な懸念があれば確定を停止します。
+
+承認後のcommit案:
+1. `fix: correct production order completion timestamp`：B001のcore/testとPRODCOの該当hunk。
+2. `feat: add configurable time zone display`：JP-F002の設定・表示・NOTS・辞書・関連テスト/開発資料。
+3. `chore: prepare Refined PrUn JP v1.2.0`：manifest、変更履歴、README、リリース表記。
+
+PRODCOの同一ファイルや共通文書は部分ステージングで区分し、各段階の単独ビルドを確認します。分割用B001 patchは一時資料として保持し、公開対象には含めません。注釈付きタグ案`jp-v1.2.0`、承認後の送信先はorigin/mainとoriginのタグのみ。Phase 5-B-5Cでは承認済みのgit add/commit/tag/pushを行います。Release/ストア公開は行いません。
+
 ## JP-B006再発防止の検証（v1.1.1）
 
 バージョンの正はpublic/manifest.jsonのままです。package.jsonとの同期は行いません。Chromeが保持する版とファイルの版の不一致を最初に生んだ原因は未特定です。今回の対策は不一致継続時の再読み込み回数を制限するもので、不一致発生の完全防止ではありません。
@@ -21,7 +42,7 @@ JP-F001は開発完了・最終GOです。[開発資料](xit-command-autocomplet
 
 本実装の設定方針は新規データ初期ON・既存disabled一覧保持です。PoCの自動無効化と手動無効化は同じ記録であるため、一括で無効化IDを除去しません。初期OFFのPoC用マイグレーションは未リリースの作業差分から除去していますが、保存済みのPoCマイグレーションIDやユーザーの選択は保持します。保存キー/形式の追加はありません。
 
-JP版1.1.1は`public/manifest.json`の`version`で管理します。Viteがpublicのmanifestを`dist/manifest.json`へコピーし、Chromeはその値を表示します。起動処理も`chrome.runtime.getManifest().version`をconfigへ渡すので、ゲーム内の既存バージョン表示にも反映されます。
+JP版1.2.0は`public/manifest.json`の`version`で管理します。Viteがpublicのmanifestを`dist/manifest.json`へコピーし、Chromeはその値を表示します。起動処理も`chrome.runtime.getManifest().version`をconfigへ渡すので、ゲーム内の既存バージョン表示にも反映されます。
 
 package.jsonの`version: "1"`は本家由来のprivateパッケージのメタデータで、拡張機能のバージョン生成元ではありません。name、repository、packageManager等も本家由来の値を維持しています。JP版情報はREADME-JPとこの文書で区別し、package.json・lockfile・Viteへ新たな同期処理を追加しません。
 
@@ -78,7 +99,7 @@ Document local installation, backups, upstream updates, and release safeguards.
 - `.tmp`、`dist`、`node_modules`、環境ファイル、秘密情報、個人/ゲーム実データは収録しません。バックアップJSONも含めません。
 - LICENSE、本家CHANGELOG、既存著作権、第三者通知を保持します。
 - `pnpm install --frozen-lockfile`、`pnpm build`、`pnpm test`と差分確認を行います。インデックスに収録する段階では`git diff --cached`も全体確認します。
-- distの名称/1.1.1、同じ拡張IDと設定へのアクセスをChromeで確認します。表示名/版のみの変更ではID生成元や保存キーを変更しません。
+- distの名称/1.2.0、同じ拡張IDと設定へのアクセスをChromeで確認します。表示名/版のみの変更ではID生成元や保存キーを変更しません。
 - XIT WHATSNEWは本家の履歴との比較を維持します。JP版の正しい変更履歴はCHANGELOG-JPを参照します。
 
 承認後のpush先は`origin`の`main`、すなわち`https://github.com/ReineYumiria/refined-prun-jp.git`を提案します。HEADと差分を再確認し、upstreamへpushしません。強制pushは提案しません。
