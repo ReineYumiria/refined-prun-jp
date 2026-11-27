@@ -1,4 +1,8 @@
 export const ja: Readonly<Record<string, string>> = {
+  'update.blocked':
+    '拡張機能のバージョン情報が一致しないため、自動再読み込みを停止しました（実行中: {current}、インストール先ファイル: {next}）。Chromeの拡張機能管理画面でRefined PrUn JPを再読み込みしてから、このページを再読み込みしてください。バージョンの一致を確認してから操作を続けてください。',
+  'update.reloading': 'Refined PrUn JPを3秒後に再読み込みします…',
+  'update.dismiss': '閉じる',
   'features.name.xit-command-autocomplete': 'XITコマンド入力補完',
   'features.description.xit-command-autocomplete':
     'XITコマンド名・別名・日本語と英語の説明文で入力候補を検索できます。切り替え後はページを再読み込みしてください。非公開のReact内部構造を使用します。',

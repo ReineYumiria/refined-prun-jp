@@ -10,8 +10,9 @@
   },
   "scripts": {
     "compile": "pnpm run lint && tsc --noEmit",
-    "build": "pnpm run clean && pnpm run compile && vite build",
+    "build": "pnpm run clean && pnpm run compile && vite build && pnpm run check:build",
     "clean": "rimraf dist",
+    "check:build": "node scripts/check-build.mjs",
     "dev": "cross-env NODE_ENV=development vite build -w --mode development",
     "fix": "pnpm exec eslint ./ --fix --concurrency auto",
     "lint": "pnpm exec eslint --concurrency auto",

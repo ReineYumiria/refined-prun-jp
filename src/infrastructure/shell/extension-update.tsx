@@ -1,30 +1,18 @@
-import { fetchJson } from '@src/utils/fetch';
+import { startUpdateMonitor } from './update-guard';
+import { showUpdateNotice } from './update-notice';
 
 if (import.meta.env.PROD) {
-  const container = document.getElementById('container')!;
-  const id = setInterval(async () => {
-    let manifest: chrome.runtime.ManifestV3;
-    try {
-      manifest = (await fetchJson(config.url.manifest)) as chrome.runtime.ManifestV3;
-    } catch {
-      clearInterval(id);
-      return;
-    }
-    if (!manifest.version || config.version === manifest.version) {
-      return;
-    }
-    void setTimeout(() => window.location.reload(), 3000);
-    clearInterval(id);
-    if (C.Connecting === undefined) {
-      // There might be a case where PrUn CSS was not parsed yet.
-      return;
-    }
-    createFragmentApp(() => (
-      <div class={[C.Connecting.processing, C.Connecting.overlay]} style={{ zIndex: '999999' }}>
-        <span class={[C.Connecting.message, C.fonts.fontRegular, C.type.typeLarger]}>
-          Reloading Refined PrUn...
-        </span>
-      </div>
-    )).appendTo(container);
-  }, 1000);
+  startUpdateMonitor({
+    current: config.version,
+    fetchManifest: async () => {
+      const response = await fetch(config.url.manifest, { cache: 'no-store' });
+      if (!response.ok) {
+        throw new Error(`Update manifest request failed: ${response.status}`);
+      }
+      return response.json();
+    },
+    getStorage: () => sessionStorage,
+    notify: (blocked, next) => showUpdateNotice(blocked, config.version, next),
+    reload: () => window.location.reload(),
+  });
 }
