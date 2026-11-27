@@ -21,19 +21,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout source and LFS assets
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           lfs: true
           persist-credentials: false
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v4
+        id: pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         # Read the exact pnpm version from package.json.
         with:
           run_install: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        id: node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -59,8 +61,38 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run tests
-        run: pnpm test
+        run: pnpm test --reporter=default --reporter=json --outputFile=.tmp/jp-ci-vitest.json
 
       - name: Build and verify artifacts
         # Includes ESLint, TypeScript and check:build.
         run: pnpm build
+
+      - name: Summarize environment and tests
+        if: ${{ always() && steps.node.outcome == 'success' && steps.pnpm.outcome == 'success' }}
+        env:
+          CI_COMMIT_SHA: ${{ github.sha }}
+        run: |
+          export CI_NODE_VERSION="$(node --version)"
+          export CI_PNPM_VERSION="$(pnpm --version)"
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const lines = [
+            '## JP CI environment',
+            `- Node.js: ${process.env.CI_NODE_VERSION}`,
+            `- pnpm: ${process.env.CI_PNPM_VERSION}`,
+            `- Runner: ${process.env.RUNNER_OS} / ${process.env.RUNNER_ARCH}`,
+            `- Image: ${process.env.ImageOS ?? 'unknown'} / ${process.env.ImageVersion ?? 'unknown'}`,
+            `- Commit: ${process.env.CI_COMMIT_SHA}`,
+            '',
+            '## Vitest Test Report',
+          ];
+          if (fs.existsSync('.tmp/jp-ci-vitest.json')) {
+            const report = JSON.parse(fs.readFileSync('.tmp/jp-ci-vitest.json', 'utf8'));
+            lines.push(`- Test Files: ${report.testResults.filter(x => x.status === 'passed').length} passed / ${report.testResults.length} total`);
+            lines.push(`- Tests: ${report.numPassedTests} passed / ${report.numTotalTests} total`);
+            lines.push(`- Result: ${report.success ? 'success' : 'failure'}`);
+          } else {
+            lines.push('- Test report unavailable; check the test step result.');
+          }
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
+          NODE

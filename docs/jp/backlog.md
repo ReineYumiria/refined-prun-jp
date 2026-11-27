@@ -69,6 +69,6 @@ v1.1.1で対策済み。通常環境の実機回帰はユーザー確認済み�
 
 ## JP-CI001：一般配布前のCI安定化
 
-状態：JP専用CI実装済み・リモート実行未確認（Phase 6-B-2）。ユーザーのGitHub管理画面で「Workflows aren’t being run on this forked repository」を確認し、フォークの実行無効化が未実行の原因と確定しました。ユーザーがActionsを有効化済みです。設定確認結果とCI構成は[リリース手順](release.md#jp専用ci)を参照してください。
+状態：初回JP CI成功（68ファイル867件、ユーザー確認済み）。Phase 6-B-4でNode 24対応ActionsのSHA固定・JP限定Lint重複抑制・環境/テストサマリーを実装、更新後のリモート検証待ち。ユーザーのGitHub管理画面で「Workflows aren’t being run on this forked repository」を確認し、フォークの実行無効化が未実行の原因と確定しました。ユーザーがActionsを有効化済みです。設定確認結果とCI構成は[リリース手順](release.md#jp専用ci)を参照してください。
 
-ローカル検証とGitHub上の実行成功を区別します。承認後のcommit/pushで対象HEADのJP CI成功を確認するまで完了扱いにしません。既存Lint Check・Release、本家限定ガード、リポジトリ設定は変更しません。
+初回リモートの成功と今回の変更後検証は区別します。初回のActions内部Node 20非推奨警告へ対応しますが、解消確認はpush後です。Lint CheckはJPのみjob skip、本家動作とReleaseガードは維持。Phase 6-B-5でユーザーがClassic branch protection rules未設定・Rulesets未作成を確認。既存Lint Checkの必須指定はなく、追加設定変更は不要です。リポジトリ設定は変更しません。PR/手動実行・実バージョン出力・詳細ログは未確認です。

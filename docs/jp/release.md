@@ -58,11 +58,19 @@ package.jsonの`version: "1"`は本家由来のprivateパッケージのメタ�
 
 ユーザー確認済み設定：Actions/reusable workflowsはすべて許可、完全SHA固定の強制OFF、ログ/成果物保存90日、初回外部コントリビューターは承認必須、既定権限はcontents/packages読取、ActionsによるPR作成・承認OFF。追加の設定変更は行いません。
 
-`.github/workflows/jp-ci.yml`（JP CI）は実装済み・リモート実行未確認です。mainへのpush、main対象PR、検証専用workflow_dispatchに対応し、JPリポジトリだけで実行します。contents: read、checkout認証情報の保持なし、20分timeout、同じイベント/参照の古い実行をキャンセルします。pull_request_target、独自Secrets、公開/配信処理は使いません。
+初回JP CIは[実行46024797458](https://github.com/ReineYumiria/refined-prun-jp/actions/runs/46024797458)で成功。対象SHAは`954dd892b1df4cd04dc3a86864b105616edb7da0`。ユーザー提供の実行結果で68ファイル/867件すべて成功、全体77秒/verify 74秒を確認済みです。初回はv4 Actions内部Node 20非推奨の警告1件があり、プロジェクトのNodeとは区別します。実バージョン出力・詳細ログ全文は未確認です。Phase 6-B-4の更新後CIはリモート未実行です。
 
-既存と同じcheckout/setup-node/pnpm action-setupのv4を採用。Nodeは.nvmrcの22.16.0、pnpmはpackage.jsonの11.15.0を読み、固定値の重複管理を避けます。Ubuntu 24.04上でLFS付きcheckout、git lfs fsck、manifest参照アイコンのPNGシグネチャ/IHDR/寸法検査、frozen install、pnpm test、pnpm buildを実行します。testはvitest runでwatchしません。buildにlint・tsc・check:buildが含まれるため別途重複実行しません。成果物検査はdist側の参照ファイル存在も確認します。PNGの検査は画像の見た目を保証するものではありません。
+`.github/workflows/jp-ci.yml`（JP CI）はmainへのpush、main対象PR、検証専用workflow_dispatchに対応し、JPリポジトリだけで実行します。contents: read、checkout認証情報の保持なし、20分timeout、同じイベント/参照の古い実行をキャンセルします。pull_request_target、独自Secrets、公開/配信処理は使いません。
 
-既存Lint Checkは今回は維持するため、lint/型検査が重複します。初回リモート成功後、JP版のみ既存Lint jobを抑制する最小ガード追加を別途検討します。本家Lintの内容は残し、Releaseと本家限定ガードは維持します。Actionsのv4参照は可変タグのため、将来のSHA固定・更新管理は別途判断します。
+checkout v7.0.1、setup-node v7.1.0、pnpm/action-setup v6.1.1を公式安定リリースの完全commit SHAで固定し、コメントに版を記載します。3つともaction.ymlはnode24です。Nodeは.nvmrcの22.16.0、pnpmはpackage.jsonの11.15.0を読み、固定値の重複管理を避けます。Ubuntu 24.04上でLFS付きcheckout、git lfs fsck、manifest参照アイコンのPNGシグネチャ/IHDR/寸法検査、frozen install、pnpm test、pnpm buildを実行します。testはvitest runでwatchしません。buildにlint・tsc・check:buildが含まれるため別途重複実行しません。成果物検査はdist側の参照ファイル存在も確認します。PNGの検査は画像の見た目を保証するものではありません。
+
+Lint Checkのeslint jobへJPリポジトリのみ除外する条件を追加しました。ワークフロー記録は残り得ますが、JP CIでlint/型検査を行います。本家および他リポジトリの従来動作、Releaseと本家限定ガードは維持します。Phase 6-B-5でユーザー提供の管理画面からClassic branch protection rules未設定・Rulesets未作成を確認済みです。確認した設定上、mainに既存Lint Checkの必須指定はなく、JP限定skipのための追加設定変更は不要です。リポジトリ設定は変更しません。job skipは実検査成功とは区別します。
+
+互換性の根拠：[checkout](https://github.com/actions/checkout/releases/tag/v7.0.1)・[setup-node](https://github.com/actions/setup-node/releases/tag/v7.1.0)・[pnpm/action-setup](https://github.com/pnpm/action-setup/releases/tag/v6.1.1)の公式Release/README/action.ymlを照合。Node 24 Actionはrunner 2.327.1以上が必要です。checkout v6の認証保存方式変更（RUNNER_TEMP）とコンテナー認証時runner 2.329.0要件は、persist-credentials: false・非コンテナの本CIでは利用しません。v7のunsafe PR制限に該当するpull_request_target/workflow_runは使いません。setup-node v7のESM化・仮NODE_AUTH_TOKEN撤廃はregistry-url未指定の本CIへ変更を要求しません。明示cache: pnpm、node-version-file、packageManager参照、run_install: falseを維持します。pnpm/setupへの移行はせず、自動installも追加しません。SHA更新時は公式リリースと入力・runtimeを再照合します。GitHub-hosted Ubuntuを前提とし、self-hosted runnerは対象外です。
+
+環境/テストサマリーは選択したNode/pnpmの--version、runner OS/arch、ImageOS/ImageVersion、対象SHAのみを記録し、環境変数全体・認証情報は出しません。Vitestは既存default reporterを残しJSON reporterを併用、ファイル数・テスト数・結果をジョブサマリーへ追加します。JSON未生成時は未取得と記載し、成功としません。テスト/buildの失敗を覆す処理はありません。PR・手動実行経路、更新Actionとサマリーのリモート動作、警告解消は未確認です。
+
+Phase 6-B-4ローカル検証：68ファイル867件成功（default+JSON reporter）、build/lint/tsc/check:build成功。YAML構文/Action入力・node24定義照合、JP除外条件、PNG検査、実テストJSONからのサマリー生成、Prettier/Git差分チェックも成功。actionlintは利用不可で未実施。ローカルNode 24.16.0/pnpm 11.25.0とCI指定環境は区別します。ビルドは既知のフォント参照2件とPLUGIN_TIMINGS性能診断を出力しましたがexit 0でした。
 
 承認後の確認：commit/push → Actionsで対象HEADのJP CIを確認 → install/test/build/LFS検査の結果を確認 → 必要なら承認後に手動実行も検証。PRイベント・外部PRの承認・runnerのネットワーク/LFS制限はローカル検証だけでは保証できません。実行記録なし・待機・失敗は成功と扱いません。今回commit/push・手動実行は行いません。
 
@@ -72,7 +80,7 @@ Phase 6-B-2のローカル検証：68ファイル867テスト、pnpm build（lin
 
 JP版ではbuild jobに`github.repository == 'refined-prun/refined-prun'`のガードを追加しています。フォークで手動起動してもbuildはスキップされ、依存するストア送信jobも実行されません。通常のpushやタグ作成では、このワークフロー自体が起動する構成ではありません。
 
-Lint Checkは従来どおりmainへのpushとpull_requestで実行されます。公開処理は含みません。ワークフローを実際に起動して検証したわけではなく、トリガー・条件・依存関係をコードで確認しています。
+Lint Checkのmainへのpush/pull_requestトリガーは維持し、JPリポジトリのeslint jobだけをskipします。初回はJP版でも成功しましたが、抑制後のリモート挙動は未検証です。公開処理は含みません。
 
 本家のReleaseには「draft」と書いたコメントがありますが、実コマンドに`--draft`はありません。コメントだけを信頼して起動しないでください。JP版向けの公開自動化は追加していません。
 
