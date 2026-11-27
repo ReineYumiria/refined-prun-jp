@@ -1,4 +1,7 @@
 export const ja: Readonly<Record<string, string>> = {
+  'features.name.xit-command-autocomplete': 'XITコマンド入力補完',
+  'features.description.xit-command-autocomplete':
+    'XITコマンド名・別名・日本語と英語の説明文で入力候補を検索できます。切り替え後はページを再読み込みしてください。非公開のReact内部構造を使用します。',
   'sidebar.CONTS': '進行中の契約を表示します。',
   'sidebar.FIN': '財務の概要と在庫の内訳を表示します。',
   'sidebar.ACT': '一部の作業を手順に沿って実行できます。',

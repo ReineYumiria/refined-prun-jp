@@ -23,7 +23,8 @@ xit.add({
     }
     return actionText('EXECUTE ACTION PACKAGE');
   },
-  description: actionText('Allows to automate certain tasks.'),
+  description: 'Allows to automate certain tasks.',
+  descriptionKey: 'act.allowsToAutomateCertainTasks',
   optionalParameters: 'GEN and/or Action Name',
   contextItems: parameters => (parameters.length > 0 ? [{ cmd: 'XIT ACT' }] : []),
   component: () => ACT,

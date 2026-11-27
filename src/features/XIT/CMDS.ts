@@ -4,6 +4,6 @@ import CMDS from '@src/features/XIT/CMDS.vue';
 xit.add({
   command: 'CMDS',
   name: s('XIT COMMANDS'),
-  description: s('List of available XIT commands.'),
+  description: 'List of available XIT commands.',
   component: () => CMDS,
 });

@@ -48,6 +48,11 @@ vi.mock('@src/features/XIT/xit-registry', () => {
     { command: ['SET', 'SETTINGS'], description: 'Refined PrUn settings.' },
     { command: 'HELP', description: 'Useful information to get started with Refined PrUn.' },
     { command: 'CUSTOM', description: 'Untranslated extension description.' },
+    {
+      command: 'PLS',
+      description: 'Per-planet settings for bases you own.',
+      descriptionKey: 'planets.description',
+    },
   ];
   return {
     default: {
@@ -135,5 +140,13 @@ describe('sidebar tooltips', () => {
     mocks.official.bases = undefined;
     expect(getSidebarTooltip('BS')).toBe('Base command');
     expect(getSidebarTooltip('')).toBe('');
+  });
+
+  it('resolves custom sidebar command descriptions at display time without a dedicated sidebar key', () => {
+    expect(getSidebarTooltip('XIT PLS')).toBe('所有する拠点の惑星別設定です。');
+    mocks.locale = 'en';
+    expect(getSidebarTooltip('XIT PLS')).toBe('Per-planet settings for bases you own.');
+    mocks.locale = 'ja';
+    expect(getSidebarTooltip('XIT PLS')).toBe('所有する拠点の惑星別設定です。');
   });
 });

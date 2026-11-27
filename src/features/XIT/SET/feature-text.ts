@@ -2,6 +2,8 @@ import { t } from '@src/infrastructure/i18n';
 import { createTranslator } from '@src/infrastructure/i18n/create-translator';
 
 const englishDescriptions: Readonly<Record<string, string>> = {
+  'xit-command-autocomplete':
+    'Adds XIT command autocomplete with bilingual description search. Reload after toggling. Uses private React internals.',
   'prod-localize-headers': 'PROD: Localizes three production table headers in Japanese.',
   'always-visible-tile-controls': 'Makes top-right tile controls always visible.',
   'bbl-clean-repair-info':
@@ -190,6 +192,9 @@ interface FeatureTextSource {
   id: string;
   description: string;
 }
+const englishNames: Readonly<Record<string, string>> = {
+  'xit-command-autocomplete': 'XIT command autocomplete',
+};
 const japanese = createTranslator(() => 'ja');
 
 function hasTranslation(feature: FeatureTextSource) {
@@ -200,7 +205,9 @@ function hasTranslation(feature: FeatureTextSource) {
 }
 
 export function featureName(feature: FeatureTextSource) {
-  return hasTranslation(feature) ? t('features.name.' + feature.id, feature.id) : feature.id;
+  return hasTranslation(feature)
+    ? t('features.name.' + feature.id, englishNames[feature.id] ?? feature.id)
+    : feature.id;
 }
 
 export function featureDescription(feature: FeatureTextSource) {

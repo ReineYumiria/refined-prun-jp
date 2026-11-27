@@ -3,6 +3,7 @@ import { settingsText as s } from '@src/infrastructure/i18n/settings-text';
 import { castArray } from '@src/utils/cast-array';
 import PrunLink from '@src/components/PrunLink.vue';
 import { objectId } from '@src/utils/object-id';
+import { commandDescription } from './command-description';
 
 const sorted = xit.registry
   .filter(x => !x.hidden)
@@ -32,7 +33,7 @@ const sorted = xit.registry
             {{ castArray(command.command)[0] }}
           </PrunLink>
         </td>
-        <td>{{ s(command.description) }}</td>
+        <td>{{ commandDescription(command) }}</td>
         <td>{{ s(command.mandatoryParameters) }}</td>
         <td>{{ s(command.optionalParameters) }}</td>
       </tr>

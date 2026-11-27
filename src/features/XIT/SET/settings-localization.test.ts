@@ -46,6 +46,7 @@ const mocks = vi.hoisted(() => ({
     {
       command: ['ACT', 'ACTION'],
       description: 'Allows to automate certain tasks.',
+      descriptionKey: 'act.allowsToAutomateCertainTasks',
       mandatoryParameters: undefined,
       optionalParameters: 'GEN and/or Action Name',
     },
@@ -185,11 +186,12 @@ describe('settings and help localization', () => {
     state.searchQuery.value = '価格の自動計算';
     expect(state.filtered.value.map(x => x.id)).toEqual(['cxpo-auto-price']);
     const mode = userData.settings.mode;
+    const disabled = [...userData.settings.disabled];
     state.toggleFeature('cxpo-auto-price');
-    expect(userData.settings.disabled).toEqual(['cxpo-auto-price']);
+    expect(userData.settings.disabled).toEqual([...disabled, 'cxpo-auto-price']);
     expect(mocks.save).toHaveBeenCalledOnce();
     state.toggleFeature('cxpo-auto-price');
-    expect(userData.settings.disabled).toEqual([]);
+    expect(userData.settings.disabled).toEqual(disabled);
     expect(userData.settings.mode).toBe(mode);
     expect(mocks.features.every(x => x.init.mock.calls.length === 0)).toBe(true);
     userData.settings.mode = 'FULL';
@@ -259,6 +261,16 @@ describe('settings and help localization', () => {
     expect(commands).toContain('GEN、アクション名、またはその両方');
     expect(commands).toContain('ACT');
     expect(JSON.stringify(mocks.commands)).toBe(source);
+  });
+
+  it('renders CMDS descriptions in the current language while retaining English registration text', async () => {
+    const before = JSON.stringify(mocks.commands);
+    expect(await render(CMDS)).toContain('各種操作をまとめたパッケージを作成・実行します。');
+    mocks.locale = 'en';
+    expect(await render(CMDS)).toContain('Allows to automate certain tasks.');
+    mocks.locale = 'ja';
+    expect(await render(CMDS)).toContain('各種操作をまとめたパッケージを作成・実行します。');
+    expect(JSON.stringify(mocks.commands)).toBe(before);
   });
 
   it('preserves backup schema and source settings when merging financial backups in either locale', () => {

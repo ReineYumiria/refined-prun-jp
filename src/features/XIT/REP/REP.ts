@@ -6,7 +6,8 @@ import { getParameterSites } from './entries';
 xit.add({
   command: ['REP', 'REPAIR', 'REPAIRS'],
   name: t('repair.title', 'REPAIRS'),
-  description: t('repair.description', 'Shows the materials to repair buildings.'),
+  description: 'Shows the materials to repair buildings.',
+  descriptionKey: 'repair.description',
   optionalParameters: 'Planet Identifier(s)',
   contextItems: parameters => {
     if (parameters.length === 0) {

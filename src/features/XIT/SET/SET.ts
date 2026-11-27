@@ -5,7 +5,7 @@ import SET from '@src/features/XIT/SET/SET.vue';
 xit.add({
   command: ['SET', 'SETTINGS'],
   name: s('REFINED PRUN SETTINGS'),
-  description: s('Refined PrUn settings.'),
+  description: 'Refined PrUn settings.',
   optionalParameters: 'Settings Tab Identifier, Feature Identifier (FEAT)',
   component: parameters => {
     switch (parameters[0]?.toUpperCase()) {

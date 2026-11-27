@@ -1,6 +1,7 @@
 import { L, localizationTree, lookupLocalization } from '@src/infrastructure/prun-ui/i18n';
 import { t } from '@src/infrastructure/i18n';
 import xit from '@src/features/XIT/xit-registry';
+import { commandDescription } from '@src/features/XIT/command-description';
 
 const officialTooltips: Record<string, () => string | undefined> = {
   BS: () => L.Frame.toggle.bases.tooltip(),
@@ -25,7 +26,7 @@ export function getSidebarTooltip(command: string) {
     const canonical = Array.isArray(descriptor.command)
       ? descriptor.command[0]
       : descriptor.command;
-    return t(`sidebar.${canonical}`, descriptor.description);
+    return t(`sidebar.${canonical}`, commandDescription(descriptor));
   }
   const tooltip = officialTooltips[name]?.();
   if (tooltip) {

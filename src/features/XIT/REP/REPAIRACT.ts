@@ -17,10 +17,8 @@ xit.add({
     }
     return t('repair.actionTitle', 'REPAIR ACTION');
   },
-  description: t(
-    'repair.actionDescription',
-    'Executes a repair action package for a planet using XIT REP settings.',
-  ),
+  description: 'Executes a repair action package for a planet using XIT REP settings.',
+  descriptionKey: 'repair.actionDescription',
   mandatoryParameters: 'Planet Identifier',
   component: () => RepairActWindow,
 });

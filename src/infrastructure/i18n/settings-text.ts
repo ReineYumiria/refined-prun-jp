@@ -1,4 +1,5 @@
 import { t } from './index';
+import { createTranslator, resolveExtensionLocale } from './create-translator';
 
 const keys: Readonly<Record<string, string>> = {
   Appearance: 'text001',
@@ -167,13 +168,19 @@ const keys: Readonly<Record<string, string>> = {
 };
 
 // Only extension-owned UI text, never saved values, user names or commands.
-export function settingsText(english: string): string;
-export function settingsText(english: string | undefined): string | undefined;
-export function settingsText(english: string | undefined) {
+const japanese = createTranslator(() => 'ja');
+export function settingsText(english: string, locale?: string): string;
+export function settingsText(english: string | undefined, locale?: string): string | undefined;
+export function settingsText(english: string | undefined, locale?: string) {
   if (english === undefined) {
     return english;
   }
   const key = Object.hasOwn(keys, english) ? keys[english] : undefined;
+  if (locale !== undefined) {
+    return resolveExtensionLocale(locale) === 'ja' && key
+      ? japanese('settings.' + key, english)
+      : english;
+  }
   return key ? t('settings.' + key, english) : english;
 }
 
