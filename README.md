@@ -1,3 +1,5 @@
+> **Refined PrUn JP:** 日本語対応フォークの概要・導入・ビルド手順は [README-JP.md](README-JP.md) を参照してください。以下は本家のREADMEです。ストアへのリンク・バッジは本家版を示します。
+
 # Refined PrUn
 
 [link-chrome]: https://chromewebstore.google.com/detail/refined-prun/coabeheneafgglpakallmkienlidgaof 'Version published on Chrome Web Store'

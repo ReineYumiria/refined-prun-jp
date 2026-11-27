@@ -11,6 +11,8 @@ concurrency:
 jobs:
 
   build:
+    # Keep the upstream release and store submission flow disabled in forks.
+    if: github.repository == 'refined-prun/refined-prun'
     name: Build
     outputs:
       created: ${{ env.DAILY_VERSION_CREATED }}
