@@ -58,7 +58,9 @@ package.jsonの`version: "1"`は本家由来のprivateパッケージのメタ�
 
 ユーザー確認済み設定：Actions/reusable workflowsはすべて許可、完全SHA固定の強制OFF、ログ/成果物保存90日、初回外部コントリビューターは承認必須、既定権限はcontents/packages読取、ActionsによるPR作成・承認OFF。追加の設定変更は行いません。
 
-初回JP CIは[実行46024797458](https://github.com/ReineYumiria/refined-prun-jp/actions/runs/46024797458)で成功。対象SHAは`954dd892b1df4cd04dc3a86864b105616edb7da0`。ユーザー提供の実行結果で68ファイル/867件すべて成功、全体77秒/verify 74秒を確認済みです。初回はv4 Actions内部Node 20非推奨の警告1件があり、プロジェクトのNodeとは区別します。実バージョン出力・詳細ログ全文は未確認です。Phase 6-B-4の更新後CIはリモート未実行です。
+初回JP CIは[実行46024797458](https://github.com/ReineYumiria/refined-prun-jp/actions/runs/46024797458)で成功。対象SHAは`954dd892b1df4cd04dc3a86864b105616edb7da0`。ユーザー提供の実行結果で68ファイル/867件すべて成功、全体77秒/verify 74秒を確認済みです。初回はv4 Actions内部Node 20非推奨の警告1件があり、プロジェクトのNodeとは区別します。初回の詳細ログ全文は未取得です。更新後の結果は次段落を参照してください。
+
+Phase 6-B完了：更新後の[実行46029840464](https://github.com/ReineYumiria/refined-prun-jp/actions/runs/46029840464)はSuccess。ユーザー提供サマリーでNode v22.16.0、pnpm 11.15.0、Linux/X64、ubuntu24 / 20261122.23.1、SHA `0c545ba211a2421796044121b598d7d2a66cb893`、68/68ファイル・867/867件成功を確認しました。全体82秒/verify79秒。公開Annotations 0件でNode 20非推奨警告は解消、Lint eslint jobはskip・runnerなし。本家Lint動作とRelease/公開ガードを維持し、自動公開・ストア送信はありません。JP-CI001は主要目的達成です。詳細ログ全文は未取得、pull_request/workflow_dispatch経路は未検証としてPhase 6-Eへ引き継ぎます。
 
 `.github/workflows/jp-ci.yml`（JP CI）はmainへのpush、main対象PR、検証専用workflow_dispatchに対応し、JPリポジトリだけで実行します。contents: read、checkout認証情報の保持なし、20分timeout、同じイベント/参照の古い実行をキャンセルします。pull_request_target、独自Secrets、公開/配信処理は使いません。
 
@@ -68,19 +70,19 @@ Lint Checkのeslint jobへJPリポジトリのみ除外する条件を追加し�
 
 互換性の根拠：[checkout](https://github.com/actions/checkout/releases/tag/v7.0.1)・[setup-node](https://github.com/actions/setup-node/releases/tag/v7.1.0)・[pnpm/action-setup](https://github.com/pnpm/action-setup/releases/tag/v6.1.1)の公式Release/README/action.ymlを照合。Node 24 Actionはrunner 2.327.1以上が必要です。checkout v6の認証保存方式変更（RUNNER_TEMP）とコンテナー認証時runner 2.329.0要件は、persist-credentials: false・非コンテナの本CIでは利用しません。v7のunsafe PR制限に該当するpull_request_target/workflow_runは使いません。setup-node v7のESM化・仮NODE_AUTH_TOKEN撤廃はregistry-url未指定の本CIへ変更を要求しません。明示cache: pnpm、node-version-file、packageManager参照、run_install: falseを維持します。pnpm/setupへの移行はせず、自動installも追加しません。SHA更新時は公式リリースと入力・runtimeを再照合します。GitHub-hosted Ubuntuを前提とし、self-hosted runnerは対象外です。
 
-環境/テストサマリーは選択したNode/pnpmの--version、runner OS/arch、ImageOS/ImageVersion、対象SHAのみを記録し、環境変数全体・認証情報は出しません。Vitestは既存default reporterを残しJSON reporterを併用、ファイル数・テスト数・結果をジョブサマリーへ追加します。JSON未生成時は未取得と記載し、成功としません。テスト/buildの失敗を覆す処理はありません。PR・手動実行経路、更新Actionとサマリーのリモート動作、警告解消は未確認です。
+環境/テストサマリーは選択したNode/pnpmの--version、runner OS/arch、ImageOS/ImageVersion、対象SHAのみを記録し、環境変数全体・認証情報は出しません。Vitestは既存default reporterを残しJSON reporterを併用、ファイル数・テスト数・結果をジョブサマリーへ追加します。JSON未生成時は未取得と記載し、成功としません。テスト/buildの失敗を覆す処理はありません。更新Action・サマリー・警告解消は上記更新後CIで確認済み。PR・手動実行経路はPhase 6-Eの未検証事項です。
 
 Phase 6-B-4ローカル検証：68ファイル867件成功（default+JSON reporter）、build/lint/tsc/check:build成功。YAML構文/Action入力・node24定義照合、JP除外条件、PNG検査、実テストJSONからのサマリー生成、Prettier/Git差分チェックも成功。actionlintは利用不可で未実施。ローカルNode 24.16.0/pnpm 11.25.0とCI指定環境は区別します。ビルドは既知のフォント参照2件とPLUGIN_TIMINGS性能診断を出力しましたがexit 0でした。
 
-承認後の確認：commit/push → Actionsで対象HEADのJP CIを確認 → install/test/build/LFS検査の結果を確認 → 必要なら承認後に手動実行も検証。PRイベント・外部PRの承認・runnerのネットワーク/LFS制限はローカル検証だけでは保証できません。実行記録なし・待機・失敗は成功と扱いません。今回commit/push・手動実行は行いません。
+今後の変更時も対象HEADのJP CIと各検査結果を確認します。PRイベント・外部PRの承認・手動実行はPhase 6-Eで承認後に検証します。実行記録なし・待機・失敗は成功と扱いません。
 
-Phase 6-B-2のローカル検証：68ファイル867テスト、pnpm build（lint/tsc/check:build含む）、YAML構文/構造検査、Prettier、実アイコンのPNG/寸法検査、Git差分チェックに成功。actionlintは環境にないため未実施です。WindowsのNode 24.16.0/pnpm 11.25.0での結果であり、CI指定のNode 22.16.0/pnpm 11.15.0・Ubuntu上のfrozen install/LFS取得/実行成功は未確認です。
+Phase 6-B-2のローカル検証：68ファイル867テスト、pnpm build（lint/tsc/check:build含む）、YAML構文/構造検査、Prettier、実アイコンのPNG/寸法検査、Git差分チェックに成功。actionlintは環境にないため未実施です。WindowsのNode 24.16.0/pnpm 11.25.0での結果であり、CI指定のNode 22.16.0/pnpm 11.15.0・Ubuntu上の実行は当時未確認でしたが、上記リモートCIで成功を確認済みです。
 
 `.github/workflows/release.yml`は本家向けの手動実行ワークフローです。本家のdaily-version生成、CHANGELOG書換え、commit・タグ・push、GitHub Release作成、Chrome/Firefoxへの送信処理が含まれます。
 
 JP版ではbuild jobに`github.repository == 'refined-prun/refined-prun'`のガードを追加しています。フォークで手動起動してもbuildはスキップされ、依存するストア送信jobも実行されません。通常のpushやタグ作成では、このワークフロー自体が起動する構成ではありません。
 
-Lint Checkのmainへのpush/pull_requestトリガーは維持し、JPリポジトリのeslint jobだけをskipします。初回はJP版でも成功しましたが、抑制後のリモート挙動は未検証です。公開処理は含みません。
+Lint Checkのmainへのpush/pull_requestトリガーは維持し、JPリポジトリのeslint jobだけをskipします。抑制後も上記リモート実行でjob skip・runner割当なしを確認済みです。公開処理は含みません。
 
 本家のReleaseには「draft」と書いたコメントがありますが、実コマンドに`--draft`はありません。コメントだけを信頼して起動しないでください。JP版向けの公開自動化は追加していません。
 

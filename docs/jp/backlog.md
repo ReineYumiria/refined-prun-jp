@@ -69,6 +69,6 @@ v1.1.1で対策済み。通常環境の実機回帰はユーザー確認済み�
 
 ## JP-CI001：一般配布前のCI安定化
 
-状態：初回JP CI成功（68ファイル867件、ユーザー確認済み）。Phase 6-B-4でNode 24対応ActionsのSHA固定・JP限定Lint重複抑制・環境/テストサマリーを実装、更新後のリモート検証待ち。ユーザーのGitHub管理画面で「Workflows aren’t being run on this forked repository」を確認し、フォークの実行無効化が未実行の原因と確定しました。ユーザーがActionsを有効化済みです。設定確認結果とCI構成は[リリース手順](release.md#jp専用ci)を参照してください。
+状態：主要目的達成・Phase 6-B完了。[更新後JP CI](https://github.com/ReineYumiria/refined-prun-jp/actions/runs/46029840464)は成功。ユーザー提供サマリーでNode v22.16.0 / pnpm 11.15.0、Linux/X64、ubuntu24 / 20261122.23.1、SHA `0c545ba211a2421796044121b598d7d2a66cb893`、68ファイル867件成功、全体82秒/verify79秒を確認済み。公開Annotations 0件、Node 20非推奨警告解消。Lint eslint jobはskip・runnerなし。本家Lint/Releaseガードを維持、自動公開・ストア送信なし。
 
-初回リモートの成功と今回の変更後検証は区別します。初回のActions内部Node 20非推奨警告へ対応しますが、解消確認はpush後です。Lint CheckはJPのみjob skip、本家動作とReleaseガードは維持。Phase 6-B-5でユーザーがClassic branch protection rules未設定・Rulesets未作成を確認。既存Lint Checkの必須指定はなく、追加設定変更は不要です。リポジトリ設定は変更しません。PR/手動実行・実バージョン出力・詳細ログは未確認です。
+原因はフォークの実行無効化で、ユーザーが有効化済み。Classic branch protection rules未設定・Rulesets未作成もユーザー確認済み、追加設定変更は不要でした。[構成と検証記録](release.md#jp専用ci)を参照してください。詳細ログ全文は未取得。pull_request/workflow_dispatch経路はPhase 6-Eで検証します。
