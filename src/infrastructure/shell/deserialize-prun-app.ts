@@ -1,15 +1,3 @@
-import { isValidUrl } from '@src/utils/is-valid-url';
-
-const scripts = document.head.getElementsByTagName('script');
-for (let i = 0; i < scripts.length; i++) {
-  const script = scripts[i];
-  if (script.textContent && isValidUrl(script.textContent)) {
-    const clone = document.createElement('script');
-    clone.src = script.textContent;
-    clone.defer = script.defer;
-    clone.async = script.async;
-    clone.type = script.type;
-    document.head.appendChild(clone);
-    script.remove();
-  }
-}
+// The isolated content script owns the ledger; this request carries no URLs.
+// Its once-only listener accepts this request only on the injected script after handoff.
+document.getElementById('refined-prun-js')?.dispatchEvent(new Event('refined-prun-resume-app'));

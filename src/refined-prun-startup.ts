@@ -4,67 +4,106 @@ async function startup() {
     window.postMessage({ type: 'rp-reload-page' }, '*');
     return;
   }
-  const userData = loadUserData();
-  await waitDocumentReady();
-  const container = document.createElement('refined-prun');
-  document.documentElement.appendChild(container);
-  const now = Date.now();
-  const css = document.createElement('link');
-  css.href = chrome.runtime.getURL('refined-prun.css') + '?' + now;
-  css.rel = 'stylesheet';
-  css.id = 'refined-prun-css';
-  await new Promise(resolve => {
-    css.onload = resolve;
-    container.appendChild(css);
-  });
-  // This serialization is needed because accessing css.sheet in Firefox from the page script
-  // will throw a CORS error.
-  const rules: { [id: string]: string } = {};
-  const sheet = css.sheet!;
-  for (let i = 0; i < sheet.cssRules.length; i++) {
-    const rule = sheet.cssRules.item(i);
-    if (!rule) {
-      continue;
-    }
-    rules[(rule as CSSStyleRule).selectorText] = rule.cssText;
+  const boot = window.__refinedPrunEarlyBoot;
+  if (!boot || !boot.claim()) {
+    return;
   }
-  css.textContent = JSON.stringify(rules);
-  const script = document.createElement('script');
-  script.src = chrome.runtime.getURL('refined-prun.js') + '?' + now;
-  script.type = 'module';
-  script.id = 'refined-prun-js';
-  const config: RefinedPrunConfig = {
-    userData: await userData,
-    version: chrome.runtime.getManifest().version,
-    url: {
-      manifest: chrome.runtime.getURL('manifest.json'),
-      allplanets: chrome.runtime.getURL('json/fallback-fio-responses/allplanets.json'),
-    },
-  };
-  script.textContent = JSON.stringify(config);
-  container.appendChild(script);
-}
-
-async function loadUserData() {
   const userDataKey = 'rp-user-data';
-  window.addEventListener('message', async (e: MessageEvent) => {
-    if (e.source !== window) {
+  const save = async (e: MessageEvent) => {
+    if (
+      boot.state !== 'handed-off' ||
+      e.source !== window ||
+      e.data?.type !== 'rp-save-user-data'
+    ) {
       return;
     }
-    if (e.data.type === 'rp-save-user-data') {
-      await chrome.storage.local.set({
-        [userDataKey]: e.data.userData,
-      });
-      window.postMessage({ type: 'rp-user-data-saved' }, '*');
+    await chrome.storage.local.set({ [userDataKey]: e.data.userData });
+    window.postMessage({ type: 'rp-user-data-saved' }, '*');
+  };
+  try {
+    // Handle settings rejection immediately, even while CSS is pending.
+    let finishSettings!: (value: unknown) => void;
+    const userData = new Promise<unknown>(resolve => (finishSettings = resolve));
+    boot.addCleanup(() => finishSettings(undefined));
+    void (async () => {
+      try {
+        const value = await chrome.storage.local.get(userDataKey);
+        if (boot.state === 'preparing') {
+          finishSettings(value[userDataKey]);
+        }
+      } catch {
+        boot.fail('settings-read-failed');
+      }
+    })();
+    while (document.head === null || document.body === null) {
+      await new Promise(resolve => setTimeout(resolve, 10));
+      if (boot.state !== 'preparing') {
+        return;
+      }
     }
-  });
-  const userData = await chrome.storage.local.get(userDataKey);
-  return userData[userDataKey];
-}
-
-async function waitDocumentReady() {
-  while (document.head === null || document.body === null) {
-    await new Promise(resolve => setTimeout(resolve, 10));
+    if (boot.state !== 'preparing') {
+      return;
+    }
+    const container = document.createElement('refined-prun');
+    boot.addCleanup(() => container.remove());
+    document.documentElement.appendChild(container);
+    const now = Date.now();
+    const css = document.createElement('link');
+    css.href = chrome.runtime.getURL('refined-prun.css') + '?' + now;
+    css.rel = 'stylesheet';
+    css.id = 'refined-prun-css';
+    let finishCss!: (loaded: boolean) => void;
+    const cssLoaded = new Promise<boolean>(resolve => (finishCss = resolve));
+    boot.addCleanup(() => {
+      css.onload = null;
+      css.onerror = null;
+      css.remove();
+      finishCss(false);
+    });
+    css.onload = () => finishCss(true);
+    css.onerror = () => {
+      boot.fail('extension-css-failed');
+      finishCss(false);
+    };
+    container.appendChild(css);
+    if (!(await cssLoaded) || boot.state !== 'preparing') {
+      return;
+    }
+    css.onload = null;
+    css.onerror = null;
+    // Firefox does not let the page script read the content script's CSS sheet.
+    const rules: { [id: string]: string } = {};
+    const sheet = css.sheet!;
+    for (let i = 0; i < sheet.cssRules.length; i++) {
+      const rule = sheet.cssRules.item(i);
+      if (rule) {
+        rules[(rule as CSSStyleRule).selectorText] = rule.cssText;
+      }
+    }
+    css.textContent = JSON.stringify(rules);
+    const loadedUserData = await userData;
+    if (boot.state !== 'preparing') {
+      return;
+    }
+    const script = document.createElement('script');
+    script.src = chrome.runtime.getURL('refined-prun.js') + '?' + now;
+    script.type = 'module';
+    script.id = 'refined-prun-js';
+    const config: RefinedPrunConfig = {
+      userData: loadedUserData,
+      version: chrome.runtime.getManifest().version,
+      url: {
+        manifest: chrome.runtime.getURL('manifest.json'),
+        allplanets: chrome.runtime.getURL('json/fallback-fio-responses/allplanets.json'),
+      },
+    };
+    script.textContent = JSON.stringify(config);
+    boot.handoff(script, () => {
+      window.addEventListener('message', save);
+      container.appendChild(script);
+    });
+  } catch {
+    boot.fail('extension-preparation-failed');
   }
 }
 

@@ -74,6 +74,7 @@ export default defineConfig({
       entry: {
         'refined-prun-prepare': resolve(srcDir, 'refined-prun-prepare.ts'),
         'refined-prun-startup': resolve(srcDir, 'refined-prun-startup.ts'),
+        'refined-prun-recovery': resolve(srcDir, 'refined-prun-recovery.ts'),
         'refined-prun': resolve(srcDir, 'refined-prun.ts'),
       },
       formats: ['es'],

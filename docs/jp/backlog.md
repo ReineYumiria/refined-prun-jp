@@ -72,3 +72,15 @@ v1.1.1で対策済み。通常環境の実機回帰はユーザー確認済み�
 状態：主要目的達成・Phase 6-B完了。[更新後JP CI](https://github.com/ReineYumiria/refined-prun-jp/actions/runs/46029840464)は成功。ユーザー提供サマリーでNode v22.16.0 / pnpm 11.15.0、Linux/X64、ubuntu24 / 20261122.23.1、SHA `0c545ba211a2421796044121b598d7d2a66cb893`、68ファイル867件成功、全体82秒/verify79秒を確認済み。公開Annotations 0件、Node 20非推奨警告解消。Lint eslint jobはskip・runnerなし。本家Lint/Releaseガードを維持、自動公開・ストア送信なし。
 
 原因はフォークの実行無効化で、ユーザーが有効化済み。Classic branch protection rules未設定・Rulesets未作成もユーザー確認済み、追加設定変更は不要でした。[構成と検証記録](release.md#jp専用ci)を参照してください。詳細ログ全文は未取得。pull_request/workflow_dispatch経路はPhase 6-Eで検証します。
+
+## JP-B007：初期化失敗・永久待機時の起動継続
+
+Phase 6-C-2A-Iで「ページmodule注入前だけ」の復旧を製品へ組み込み、ローカル自動検証・隔離Chromeの実拡張検証を実施しました。ユーザーによる現行ゲームの正常起動確認が完了し、案Dを正式採用しました。ゲーム本体/Refined PrUn JP 1.2.0、日本語表示、航行ETA/JST、XIT HELPが正常で、起動関連の新規問題はありません。故意の異常系注入は隔離Chromeのみです。ConsoleのsetTitle/lengthエラーはユーザー確認で別拡張由来、当該拡張はユーザー自身が削除済みでありJP版不具合には含めません。JP-B007全体の解決済みとは扱いません。
+
+- preparing → handed-off / failedの一方向状態。注入callbackを呼ぶ前にhanded-offへ同期確定し、以後の早期watchdog復旧は行いません。曖昧な同期注入例外も対象外です。
+- prepareのisolated worldが所有台帳と期限を管理。CSS/設定失敗・注入前期限超過では所有CSS/コンテナを除去し、保存listener登録を防止。ページ側の独立・無依存refined-prun-recovery.jsが所有templateと隣接する停止scriptだけを復元します。normal shellは既知の注入script要素への一度だけのイベントで復元を要求します。
+- CSP上、content script側で直接作成した外部scriptは拒否されたため、ページ側リソースで復元する方式を採用。復元リソースを必須成果物検査へ追加しました。診断は設定値/URL/例外内容を含まない日英console警告のみで、通知失敗を復旧の前提にしません。
+- 期限候補はprepare開始から30秒、handoff/failureで解除。正常処理に固定待機なし。隔離通常ケースの準備は数十ms、実30秒の設定永久待機では約30.01秒で復旧。低速の現行ゲーム測定はなく、30秒は暫定です。
+- 自動テスト69ファイル881件成功（既存867件＋14件）。隔離Chromeの実拡張16ケース（期限を短縮しない30秒ケース・同期注入例外・移譲境界を含む）が成功。classic/defer/async/module、nonce/SRI、parser生成scriptを検証しましたが、元のparser-blocking特性や任意CSP/Trusted Types、すべてのscript混在を完全再現する保証はありません。
+- ページmodule追加後の404/評価失敗/遅延依存、復旧リソース自体の欠落/拒否、拡張context失効で復旧リソースを取得不能な場合は未救済です。自動reloadや設定初期化はしません。JP-B006は維持。
+- C-2Bへ：API/UI待機とCOMPANY_DATAの保留・解除、失敗後の後着停止/配送順序は未変更。別工程で検証します。今回C-2Bには未着手です。

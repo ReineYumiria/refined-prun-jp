@@ -65,6 +65,7 @@ export function validateBuild(sourceManifest, manifest, files, startupSource) {
     'refined-prun.css',
     'refined-prun-prepare.js',
     'refined-prun-startup.js',
+    'refined-prun-recovery.js',
     'json/fallback-fio-responses/allplanets.json',
   ]);
   function icons(value) {
